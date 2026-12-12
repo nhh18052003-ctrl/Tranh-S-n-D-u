@@ -1,4 +1,4 @@
-const CACHE_NAME = "tranh-son-dau-pwa-v2";
+const CACHE_NAME = "tranh-son-dau-pwa-v3";
 const APP_SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -29,8 +29,10 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
 
-  // Never intercept Firebase, Google Auth, or Google Drive API traffic
+  // Never intercept binary APK downloads or Firebase / Google API traffic
   if (
+    url.pathname.includes("/downloads/") ||
+    url.pathname.endsWith(".apk") ||
     url.hostname.includes("googleapis.com") ||
     url.hostname.includes("gstatic.com") ||
     url.hostname.includes("firebaseapp.com") ||

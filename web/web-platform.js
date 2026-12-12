@@ -1024,10 +1024,25 @@ import {
     /* =========================================================
        BOOTSTRAP AUTH OVERLAY & LISTENERS ONCE DOM IS READY
        ========================================================= */
+    function wireAndroidApkDownloadUi() {
+        const menuApk = document.getElementById("menuDownloadAndroidApk");
+        const syncCard = document.getElementById("androidApkDownloadCard");
+        if (menuApk) {
+            menuApk.classList.remove("hidden");
+            menuApk.addEventListener("click", () => {
+                document.getElementById("topMenuBackdrop")?.click();
+            });
+        }
+        if (syncCard) {
+            syncCard.classList.remove("hidden");
+        }
+    }
+
     function bindWebAuthOverlayEvents() {
         document.getElementById("btnWebGoogleSignIn")?.addEventListener("click", handleGoogleSignInClick);
         document.getElementById("btnWebGuestMode")?.addEventListener("click", enterGuestMode);
         wirePwaInstallButton();
+        wireAndroidApkDownloadUi();
     }
 
     function startWebAuthLifecycle() {
