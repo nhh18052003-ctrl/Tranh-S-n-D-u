@@ -262,3 +262,40 @@ test("Admin: bootstrapped verified admin & delegated admin can list/aggregate al
   await assertSucceeds(subAdminDb.collection("orders").get());
   await assertSucceeds(subAdminDb.collection("users").get());
 });
+
+test("Account deletion: owner deletes own profile, admin deletes artist accounts, cross-user deletion denied", async () => {
+  await testEnv.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    await db.collection("users").doc(ARTIST_A_UID).set(makeArtistProfilePayload(ARTIST_A_UID));
+    await db.collection("users").doc(ARTIST_B_UID).set(makeArtistProfilePayload(ARTIST_B_UID, { displayName: "Họa sĩ Bob", email: "bob@example.com" }));
+    await db.collection("admins").doc(DELEGATED_ADMIN_UID).set({
+      adminUid: DELEGATED_ADMIN_UID,
+      email: "subadmin@example.com",
+      displayName: "Quản lý phụ",
+      grantedBy: ADMIN_UID,
+      createdAt: new Date(Date.now() - 1000),
+    });
+  });
+
+  const aliceDb = testEnv.authenticatedContext(ARTIST_A_UID, { email: "alice@example.com", email_verified: true }).firestore();
+  const bobDb = testEnv.authenticatedContext(ARTIST_B_UID, { email: "bob@example.com", email_verified: true }).firestore();
+  const adminDb = testEnv.authenticatedContext(ADMIN_UID, { email: ADMIN_EMAIL, email_verified: true }).firestore();
+
+  // Regular artist CANNOT delete another artist's profile or admin record
+  await assertFails(aliceDb.collection("users").doc(ARTIST_B_UID).delete());
+  await assertFails(aliceDb.collection("admins").doc(DELEGATED_ADMIN_UID).delete());
+
+  // Regular artist CAN delete their own profile
+  await assertSucceeds(aliceDb.collection("users").doc(ARTIST_A_UID).delete());
+
+  // Verified admin CAN delete another artist's profile & delegated admin record
+  await assertSucceeds(adminDb.collection("users").doc(ARTIST_B_UID).delete());
+  await assertSucceeds(adminDb.collection("admins").doc(DELEGATED_ADMIN_UID).delete());
+
+  // Unauthenticated cannot delete
+  const unauthDb = testEnv.unauthenticatedContext().firestore();
+  await assertFails(unauthDb.collection("users").doc(ARTIST_A_UID).delete());
+  // Bob trying to delete non-own doc still fails
+  await assertFails(bobDb.collection("users").doc(ADMIN_UID).delete());
+});
+

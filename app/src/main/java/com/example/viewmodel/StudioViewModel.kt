@@ -190,6 +190,46 @@ class StudioViewModel(
         }
     }
 
+    fun deleteArtistAccount(
+        targetUid: String,
+        email: String,
+        displayName: String,
+        deleteOrders: Boolean
+    ) {
+        if (!isAdminCached) return
+        viewModelScope.launch {
+            val result = repository.deleteArtistAccount(targetUid, email, deleteOrders)
+            result.onSuccess {
+                val label = displayName.ifBlank { email.ifBlank { "họa sĩ" } }
+                _toastEvent.value = if (deleteOrders) {
+                    "Đã xóa tài khoản và toàn bộ đơn của $label"
+                } else {
+                    "Đã xóa tài khoản $label"
+                }
+            }.onFailure { err ->
+                _toastEvent.value = "Không thể xóa tài khoản: ${err.localizedMessage ?: "Thử lại sau"}"
+            }
+        }
+    }
+
+    fun deleteOwnAccount(
+        deleteOrders: Boolean,
+        onAccountDeleted: () -> Unit
+    ) {
+        viewModelScope.launch {
+            stopListeners()
+            val result = repository.deleteOwnAccount(deleteOrders, isAdminCached)
+            result.onSuccess {
+                onAccountDeleted()
+            }.onFailure { err ->
+                _toastEvent.value = "Không thể xóa tài khoản: ${err.localizedMessage ?: "Thử lại sau"}"
+                initializeSession()
+            }
+        }
+    }
+
+    fun isAdmin(): Boolean = isAdminCached
+
     fun consumeToastEvent() {
         _toastEvent.value = null
     }

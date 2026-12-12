@@ -4,6 +4,7 @@ import android.content.Context
 import com.example.R
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.DocumentSnapshot
@@ -311,6 +312,111 @@ class StudioRepository(
             throw e
         } catch (e: Exception) {
             handleFirestoreError(e, if (makeAdmin) OperationType.CREATE else OperationType.DELETE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun deleteArtistAccount(
+        targetUid: String,
+        targetEmail: String,
+        deleteOrders: Boolean
+    ): Result<Unit> {
+        val safeUid = targetUid.trim()
+        val path = "users/$safeUid"
+        return try {
+            val activeUid = requireUserId()
+            require(ID_REGEX.matches(safeUid)) { "UID tài khoản không hợp lệ." }
+            require(safeUid != activeUid) { "Vui lòng dùng mục Xóa tài khoản để xóa tài khoản đang đăng nhập." }
+            require(!targetEmail.trim().equals(BOOTSTRAPPED_ADMIN_EMAIL, ignoreCase = true)) {
+                "Không thể xóa tài khoản Quản trị gốc."
+            }
+
+            if (deleteOrders) {
+                val snap = db.collection("orders")
+                    .whereEqualTo("artistId", safeUid)
+                    .get()
+                    .await()
+                val docs = snap.documents
+                docs.chunked(200).forEach { chunk ->
+                    val batch = db.batch()
+                    chunk.forEach { batch.delete(it.reference) }
+                    batch.commit().await()
+                }
+            }
+
+            try {
+                db.collection("admins").document(safeUid).delete().await()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Target may not have a delegated admin record
+            }
+
+            db.collection("users").document(safeUid).delete().await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, path)
+            Result.failure(e)
+        }
+    }
+
+    /**
+     * Deletes the signed-in user's own Firestore profile (and optionally their orders)
+     * and attempts to delete their Firebase Auth account.
+     * Returns true if Firebase Auth deletion succeeded, or false if Firestore data was removed
+     * and sign-out is needed because the login session requires recent re-authentication.
+     */
+    suspend fun deleteOwnAccount(
+        deleteOrders: Boolean,
+        isAdmin: Boolean
+    ): Result<Boolean> {
+        var path = "users"
+        return try {
+            val uid = requireUserId()
+            val user = auth.currentUser ?: throw IllegalStateException("Chưa đăng nhập.")
+            path = "users/$uid"
+
+            if (deleteOrders) {
+                val query = if (isAdmin) {
+                    db.collection("orders").whereEqualTo("artistId", uid)
+                } else {
+                    db.collection("orders")
+                        .whereEqualTo("artistId", uid)
+                        .whereEqualTo("paid", false)
+                }
+                val snap = query.get().await()
+                snap.documents.chunked(200).forEach { chunk ->
+                    val batch = db.batch()
+                    chunk.forEach { batch.delete(it.reference) }
+                    batch.commit().await()
+                }
+            }
+
+            try {
+                db.collection("admins").document(uid).delete().await()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Non-admin or already absent
+            }
+
+            db.collection("users").document(uid).delete().await()
+
+            val authDeleted = try {
+                user.delete().await()
+                true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: FirebaseAuthRecentLoginRequiredException) {
+                false
+            }
+            Result.success(authDeleted)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, path)
             Result.failure(e)
         }
     }

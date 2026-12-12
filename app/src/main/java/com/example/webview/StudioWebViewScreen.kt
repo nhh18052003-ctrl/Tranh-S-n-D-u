@@ -202,6 +202,10 @@ fun StudioWebViewScreen(
     }
 
     fun startDriveAction(action: PendingDriveAction) {
+        if (isGuestMode || viewModel?.isAdmin() != true) {
+            notifyDriveActionFailure(action, "Chỉ quản trị viên mới được đồng bộ Google Drive.")
+            return
+        }
         val activity = context.findActivity()
         if (activity == null) {
             notifyDriveActionFailure(action, "Không thể mở kết nối Google Drive lúc này.")
@@ -279,7 +283,6 @@ fun StudioWebViewScreen(
     LaunchedEffect(isGuestMode, isPageReady, webViewRef) {
         if (!isPageReady) return@LaunchedEffect
         val view = webViewRef ?: return@LaunchedEffect
-        notifyDriveStatus(driveManager.isConnected(), "")
         if (isGuestMode) {
             view.evaluateJavascript("window.__onGuestModeReady && window.__onGuestModeReady();", null)
         }
@@ -296,6 +299,9 @@ fun StudioWebViewScreen(
                     "window.__onCloudStateUpdated && window.__onCloudStateUpdated(JSON.parse($quoted));",
                     null
                 )
+                if (state.isAdmin) {
+                    notifyDriveStatus(driveManager.isConnected(), "")
+                }
             }
             is StudioCloudUiState.Error -> {
                 val quotedMsg = JSONObject.quote(state.message)
@@ -418,8 +424,24 @@ fun StudioWebViewScreen(
                         onCloudSetAdminRole = { targetUid, email, displayName, makeAdmin ->
                             viewModel?.setDelegatedAdmin(targetUid, email, displayName, makeAdmin)
                         },
+                        onCloudDeleteArtist = { targetUid, email, displayName, deleteOrders ->
+                            viewModel?.deleteArtistAccount(targetUid, email, displayName, deleteOrders)
+                        },
+                        onCloudDeleteOwnAccount = { deleteOrders ->
+                            if (!isGuestMode) {
+                                viewModel?.deleteOwnAccount(deleteOrders) {
+                                    driveManager.markConnected(false)
+                                    signOutGoogleAccount(
+                                        credentialManager = credentialManager,
+                                        scope = scope,
+                                        onBeforeSignOut = { viewModel.stopListeners() }
+                                    )
+                                }
+                            }
+                        },
                         onCloudRefresh = { viewModel?.initializeSession() },
                         onSignOutRequested = {
+                            webViewRef?.evaluateJavascript("window.__onCloudSignedOut && window.__onCloudSignedOut();", null)
                             if (isGuestMode) {
                                 onRequestSignIn()
                             } else {

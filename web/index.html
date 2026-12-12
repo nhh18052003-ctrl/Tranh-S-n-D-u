@@ -686,6 +686,9 @@
             cursor: pointer;
             transition: color 0.18s ease, transform 0.18s var(--spring-snappy);
         }
+        .role-admin-hidden {
+            display: none !important;
+        }
         @media (max-width: 350px) {
             #androidBottomNav { gap: 2px; padding: 4px; }
             .bottom-pill-btn, #dockActiveIndicator { width: 44px; height: 44px; }
@@ -1194,7 +1197,7 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"></path></svg>
                     <span>Thêm đơn</span>
                 </button>
-                <button id="btnHeaderQuickRefresh" type="button" class="hidden sm:flex cos-icon-btn w-10 h-10 rounded-full items-center justify-center" aria-label="Làm mới dữ liệu" title="Làm mới Cloud">
+                <button id="btnHeaderQuickRefresh" type="button" data-admin-only="1" class="hidden sm:flex cos-icon-btn w-10 h-10 rounded-full items-center justify-center role-admin-hidden" aria-label="Làm mới dữ liệu" title="Làm mới Cloud">
                     <svg class="w-[17px] h-[17px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"></path></svg>
                 </button>
                 <button id="btnQuickTheme" type="button" class="cos-icon-btn w-10 h-10 rounded-full flex items-center justify-center" aria-label="Đổi chế độ Sáng/Tối" title="Đổi giao diện">
@@ -1225,38 +1228,38 @@
             </div>
         </div>
 
-        <button id="menuManageRoles" type="button" class="hidden menu-blur-item">
+        <button id="menuManageRoles" type="button" data-admin-only="1" class="hidden menu-blur-item role-admin-hidden">
             <span class="menu-item-icon lg-pill-sage">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"></path></svg>
             </span>
             <span class="menu-item-label">Phân quyền họa sĩ</span>
         </button>
 
-        <div class="menu-divider"></div>
-        <div class="menu-section-label">Đồng bộ &amp; Dữ liệu</div>
+        <div id="menuAdminDivider" data-admin-only="1" class="menu-divider role-admin-hidden"></div>
+        <div id="menuSyncSectionLabel" data-admin-only="1" class="menu-section-label role-admin-hidden">Đồng bộ &amp; Dữ liệu</div>
 
-        <button id="menuOpenSync" type="button" class="menu-blur-item">
+        <button id="menuOpenSync" type="button" data-admin-only="1" class="menu-blur-item role-admin-hidden">
             <span class="menu-item-icon lg-pill-sage">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z"></path></svg>
             </span>
             <span class="menu-item-label">Đồng bộ Drive &amp; Sheet</span>
         </button>
 
-        <button id="menuQuickRefresh" type="button" class="menu-blur-item">
+        <button id="menuQuickRefresh" type="button" data-admin-only="1" class="menu-blur-item role-admin-hidden">
             <span class="menu-item-icon lg-pill-neutral">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"></path></svg>
             </span>
             <span class="menu-item-label">Làm mới dữ liệu</span>
         </button>
 
-        <button id="menuExportCSV" type="button" class="menu-blur-item">
+        <button id="menuExportCSV" type="button" data-admin-only="1" class="menu-blur-item role-admin-hidden">
             <span class="menu-item-icon lg-pill-neutral">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"></path></svg>
             </span>
             <span class="menu-item-label">Xuất Excel (.CSV)</span>
         </button>
 
-        <div class="menu-split-grid">
+        <div id="menuBackupGrid" data-admin-only="1" class="menu-split-grid role-admin-hidden">
             <button id="menuExportJSON" type="button" class="menu-blur-item">
                 <span class="truncate">Sao lưu JSON</span>
             </button>
@@ -1266,7 +1269,7 @@
             <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden">
         </div>
 
-        <div class="menu-divider"></div>
+        <div id="menuAppDivider" class="menu-divider role-admin-hidden"></div>
 
         <button id="menuInstallPwa" type="button" class="hidden menu-blur-item lg-text-sage">
             <span class="menu-item-icon lg-pill-sage">
@@ -1301,6 +1304,13 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"></path></svg>
             </span>
             <span class="menu-item-label">Đăng xuất</span>
+        </button>
+
+        <button id="menuDeleteAccount" type="button" class="hidden menu-blur-item lg-text-rose">
+            <span class="menu-item-icon lg-pill-rose">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"></path></svg>
+            </span>
+            <span class="menu-item-label">Xóa tài khoản</span>
         </button>
     </div>
 
@@ -1350,7 +1360,7 @@
                     </div>
                 </div>
 
-                <button type="button" onclick="switchPage('revision')" class="cos-card lg-card-interactive text-left p-3.5 sm:p-4 flex flex-col justify-between gap-2">
+                <button id="kpiRevisionCard" type="button" onclick="handleRevisionKpiClick()" class="cos-card lg-card-interactive text-left p-3.5 sm:p-4 flex flex-col justify-between gap-2">
                     <div class="flex items-center justify-between gap-2 w-full">
                         <span class="text-[11px] font-semibold lg-text-muted">Khách báo sửa</span>
                         <span class="cos-kpi-chip lg-chip-clay">
@@ -1363,7 +1373,7 @@
                     </div>
                 </button>
 
-                <button type="button" onclick="switchPage('calendar')" class="lg-card-highlight lg-card-interactive text-left p-3.5 sm:p-4 flex flex-col justify-between gap-2">
+                <button id="kpiWageCard" type="button" onclick="handleWageKpiClick()" class="lg-card-highlight text-left p-3.5 sm:p-4 flex flex-col justify-between gap-2">
                     <div class="flex items-center justify-between gap-2 w-full">
                         <span class="text-[11px] font-semibold lg-text-sage">Tổng công nhận</span>
                         <span class="cos-kpi-chip lg-chip-sage">
@@ -1372,7 +1382,7 @@
                     </div>
                     <div class="w-full">
                         <div id="kpiTotalWage" class="font-display font-bold lg-tabular text-xl sm:text-2xl lg-text-sage tracking-tight leading-tight truncate">0 đ</div>
-                        <div class="text-[11px] font-medium lg-text-muted mt-0.5 truncate">Đợt chưa thanh toán →</div>
+                        <div id="kpiWageSub" class="text-[11px] font-medium lg-text-muted mt-0.5 truncate">Tổng đợt chưa chốt</div>
                     </div>
                 </button>
             </section>
@@ -2000,7 +2010,7 @@
             <svg class="w-[21px] h-[21px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955a1.126 1.126 0 011.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"></path></svg>
         </button>
 
-        <button type="button" data-nav="artists" class="bottom-pill-btn" aria-label="Họa sĩ" title="Quản lý họa sĩ">
+        <button type="button" data-nav="artists" data-admin-only="1" class="bottom-pill-btn role-admin-hidden" aria-label="Họa sĩ" title="Quản lý họa sĩ">
             <svg class="w-[21px] h-[21px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"></path></svg>
         </button>
 
@@ -2008,11 +2018,11 @@
             <svg class="w-[22px] h-[22px] shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"></path></svg>
         </button>
 
-        <button type="button" data-nav="calendar" class="bottom-pill-btn" aria-label="Lịch biểu" title="Lịch biểu &amp; Lịch sử">
+        <button type="button" data-nav="calendar" data-admin-only="1" class="bottom-pill-btn role-admin-hidden" aria-label="Lịch biểu" title="Lịch biểu &amp; Lịch sử">
             <svg class="w-[21px] h-[21px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"></path></svg>
         </button>
 
-        <button type="button" data-nav="revision" class="bottom-pill-btn" aria-label="Khách báo sửa" title="Khách báo sửa">
+        <button type="button" data-nav="revision" data-admin-only="1" class="bottom-pill-btn role-admin-hidden" aria-label="Khách báo sửa" title="Khách báo sửa">
             <svg class="w-[21px] h-[21px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"></path></svg>
             <span id="dockRevisionBadge" class="hidden absolute top-1 right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#9C634C] text-white text-[9.5px] font-bold flex items-center justify-center">0</span>
         </button>
@@ -2097,6 +2107,24 @@
             <div class="flex items-center justify-end gap-2">
                 <button id="btnCancelDelete" type="button" class="cos-glass px-4 py-2.5 rounded-2xl text-xs font-semibold">Hủy</button>
                 <button id="btnConfirmDelete" type="button" class="px-5 py-2.5 rounded-2xl bg-[#9E525E] text-white text-xs font-semibold active:scale-95 transition">Xóa vĩnh viễn</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 4B: XÁC NHẬN XÓA TÀI KHOẢN (ADMIN HOẶC TỰ XÓA)
+         ========================================================= -->
+    <div id="accountDeleteModal" class="spring-modal lg-modal-backdrop fixed inset-0 z-[54] flex items-center justify-center p-4">
+        <div class="spring-modal-box cos-modal-surface rounded-[28px] w-full max-w-sm p-5 space-y-4 overflow-y-auto">
+            <h3 id="accountDeleteTitle" class="font-display font-bold text-lg lg-text-rose">Xóa tài khoản</h3>
+            <p id="accountDeleteText" class="text-xs sm:text-sm lg-text-muted leading-relaxed"></p>
+            <label class="flex items-start gap-2.5 p-3 rounded-2xl lg-sub-surface text-xs font-medium cursor-pointer select-none">
+                <input id="chkDeleteAccountOrders" type="checkbox" class="mt-0.5 w-4 h-4 rounded accent-[#9E525E] shrink-0">
+                <span id="chkDeleteAccountOrdersLabel" class="leading-snug">Xóa kèm các đơn tranh của tài khoản này</span>
+            </label>
+            <div class="flex items-center justify-end gap-2 pt-1">
+                <button id="btnCancelAccountDelete" type="button" class="cos-glass px-4 py-2.5 rounded-2xl text-xs font-semibold">Hủy</button>
+                <button id="btnConfirmAccountDelete" type="button" class="px-5 py-2.5 rounded-2xl bg-[#9E525E] text-white text-xs font-semibold active:scale-95 transition">Xóa vĩnh viễn</button>
             </div>
         </div>
     </div>
@@ -2265,6 +2293,26 @@
                 } catch (e) {}
                 return false;
             },
+            cloudDeleteArtist(uid, email, displayName, deleteOrders = false) {
+                try {
+                    const b = getPlatformBridge();
+                    if (b?.cloudDeleteArtist) {
+                        b.cloudDeleteArtist(String(uid), String(email || ""), String(displayName || ""), Boolean(deleteOrders));
+                        return true;
+                    }
+                } catch (e) {}
+                return false;
+            },
+            cloudDeleteOwnAccount(deleteOrders = false) {
+                try {
+                    const b = getPlatformBridge();
+                    if (b?.cloudDeleteOwnAccount) {
+                        b.cloudDeleteOwnAccount(Boolean(deleteOrders));
+                        return true;
+                    }
+                } catch (e) {}
+                return false;
+            },
             cloudRefresh() {
                 try {
                     const b = getPlatformBridge();
@@ -2416,7 +2464,9 @@
         const LS_THEME_KEY = "tranhsondau_theme_v3_cos";
         const LS_VIEW_MODE_KEY = "tranhsondau_view_mode_v1";
 
-        const DOCK_PAGES = ["orders", "artists", "add", "calendar", "revision", "search"];
+        const ALL_DOCK_PAGES = ["orders", "artists", "add", "calendar", "revision", "search"];
+        const USER_DOCK_PAGES = ["orders", "add", "search"];
+        const ADMIN_ONLY_PAGES = new Set(["artists", "calendar", "revision", "sync"]);
         const PAGE_TITLES = {
             orders: "Tranh Sơn Dầu",
             artists: "Họa Sĩ",
@@ -2447,6 +2497,7 @@
         let batchDrafts = [];
         let pendingRevisionOrderId = null;
         let pendingDeleteIds = [];
+        let pendingAccountDelete = null;
         let activeViewerOrder = null;
         let activeHistoryContext = null;
         let staggerTimer = null;
@@ -2597,9 +2648,22 @@ function doPost(e) {
             return { text: formatDateVN(deadline), cls: "lg-text-muted font-semibold" };
         }
 
+        function isAdminUser() {
+            return Boolean(cloudUser?.isAdmin);
+        }
+
+        function getVisibleDockPages() {
+            return isAdminUser() ? ALL_DOCK_PAGES : USER_DOCK_PAGES;
+        }
+
         function getScopedOrders() {
-            if (cloudUser?.isAdmin && adminArtistFilter !== "ALL") {
-                return orders.filter((o) => (o.artistId || "") === adminArtistFilter);
+            if (cloudConnected && cloudUser) {
+                if (!cloudUser.isAdmin) {
+                    return orders.filter((o) => (o.artistId || "") === cloudUser.uid);
+                }
+                if (adminArtistFilter !== "ALL") {
+                    return orders.filter((o) => (o.artistId || "") === adminArtistFilter);
+                }
             }
             return orders;
         }
@@ -2769,9 +2833,65 @@ function doPost(e) {
             });
         }
 
+        function applyRoleUiVisibility() {
+            const isAdmin = isAdminUser();
+            document.querySelectorAll("[data-admin-only]").forEach((el) => {
+                el.classList.toggle("role-admin-hidden", !isAdmin);
+            });
+            const appDivider = document.getElementById("menuAppDivider");
+            if (appDivider) {
+                appDivider.classList.toggle("role-admin-hidden", !cloudUser && !isAdmin);
+            }
+            const wageCard = document.getElementById("kpiWageCard");
+            const wageSub = document.getElementById("kpiWageSub");
+            if (wageCard) {
+                wageCard.classList.toggle("lg-card-interactive", isAdmin);
+                wageCard.style.cursor = isAdmin ? "pointer" : "default";
+            }
+            if (wageSub) {
+                wageSub.textContent = isAdmin ? "Đợt chưa thanh toán →" : "Tổng đợt hiện tại";
+            }
+            if (!isAdmin) {
+                adminArtistFilter = "ALL";
+                if (document.getElementById("adminRolesModal")?.classList.contains("modal-open")) {
+                    closeSpringModal("adminRolesModal");
+                }
+                if (document.getElementById("payoutModal")?.classList.contains("modal-open")) {
+                    closeSpringModal("payoutModal");
+                }
+                if (ADMIN_ONLY_PAGES.has(currentPage)) {
+                    switchPage("orders", "left", true);
+                    return;
+                }
+            }
+            requestAnimationFrame(() => updateDockIndicator(0));
+        }
+
+        function handleRevisionKpiClick() {
+            if (isAdminUser()) {
+                switchPage("revision");
+                return;
+            }
+            NativeBridge.hapticLight();
+            statusFilter = statusFilter === "Khách báo sửa" ? "ALL" : "Khách báo sửa";
+            document.querySelectorAll("#statusFilterChips .filter-chip").forEach((c) => {
+                const active = c.dataset.statusFilter === statusFilter;
+                c.classList.toggle("chip-active", active);
+                c.classList.toggle("cos-glass", !active);
+            });
+            renderAll();
+        }
+
+        function handleWageKpiClick() {
+            if (isAdminUser()) {
+                switchPage("calendar");
+            }
+        }
+
         function renderAccountUI() {
             const card = document.getElementById("accountMenuCard");
             const signOutBtn = document.getElementById("menuSignOut");
+            const deleteAccBtn = document.getElementById("menuDeleteAccount");
             const guestSignInBtn = document.getElementById("menuGuestSignIn");
             const rolesBtn = document.getElementById("menuManageRoles");
             const headerPill = document.getElementById("headerRolePill");
@@ -2779,6 +2899,7 @@ function doPost(e) {
             if (!cloudUser) {
                 card?.classList.add("hidden");
                 signOutBtn?.classList.add("hidden");
+                deleteAccBtn?.classList.add("hidden");
                 rolesBtn?.classList.add("hidden");
                 if (isGuestSession) {
                     guestSignInBtn?.classList.remove("hidden");
@@ -2791,6 +2912,8 @@ function doPost(e) {
                     guestSignInBtn?.classList.add("hidden");
                     headerPill?.classList.add("hidden");
                 }
+                populateArtistSelects();
+                applyRoleUiVisibility();
                 return;
             }
 
@@ -2798,6 +2921,7 @@ function doPost(e) {
             guestSignInBtn?.classList.add("hidden");
             card?.classList.remove("hidden");
             signOutBtn?.classList.remove("hidden");
+            deleteAccBtn?.classList.remove("hidden");
             rolesBtn?.classList.toggle("hidden", !cloudUser.isAdmin);
 
             const name = cloudUser.displayName || cloudUser.email || "Họa sĩ";
@@ -2826,6 +2950,7 @@ function doPost(e) {
                 headerPill.className = `px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 max-w-[92px] truncate ${cloudUser.isAdmin ? "lg-pill-sage" : "lg-pill-neutral"}`;
             }
             populateArtistSelects();
+            applyRoleUiVisibility();
         }
 
         function renderGlobalAdminFilterBanner() {
@@ -2858,13 +2983,25 @@ function doPost(e) {
                     : (a.isAdmin
                         ? `<span class="px-2 py-0.5 rounded-full lg-pill-sage text-[10px] font-semibold">Admin</span>`
                         : `<span class="px-2 py-0.5 rounded-full lg-pill-neutral text-[10px] font-semibold">Họa sĩ</span>`);
-                const actionBtn = (isRoot || isSelf)
-                    ? `<span class="text-[11px] lg-text-muted font-medium shrink-0">${isSelf ? "Đang dùng" : "Mặc định"}</span>`
-                    : (a.isAdmin
-                        ? `<button type="button" data-role-toggle="${escapeHtml(a.uid)}" data-role-make-admin="0" data-role-email="${escapeHtml(a.email || "")}" data-role-name="${escapeHtml(a.displayName || "")}" class="px-3 py-1.5 rounded-full lg-pill-rose text-[11px] font-semibold shrink-0 active:scale-95">Thu hồi</button>`
-                        : `<button type="button" data-role-toggle="${escapeHtml(a.uid)}" data-role-make-admin="1" data-role-email="${escapeHtml(a.email || "")}" data-role-name="${escapeHtml(a.displayName || "")}" class="px-3 py-1.5 rounded-full lg-pill-sage text-[11px] font-semibold shrink-0 active:scale-95">Cấp Admin</button>`);
+                let actionControls = "";
+                if (isSelf) {
+                    actionControls = `
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="text-[11px] lg-text-muted font-medium">Đang dùng</span>
+                            <button type="button" data-self-delete="1" class="px-2.5 py-1.5 rounded-full lg-pill-rose text-[11px] font-semibold active:scale-95">Xóa TK</button>
+                        </div>
+                    `;
+                } else if (isRoot) {
+                    actionControls = `<span class="text-[11px] lg-text-muted font-medium shrink-0">Mặc định</span>`;
+                } else {
+                    const roleBtn = a.isAdmin
+                        ? `<button type="button" data-role-toggle="${escapeHtml(a.uid)}" data-role-make-admin="0" data-role-email="${escapeHtml(a.email || "")}" data-role-name="${escapeHtml(a.displayName || "")}" class="px-2.5 py-1.5 rounded-full lg-pill-neutral text-[11px] font-semibold shrink-0 active:scale-95">Thu hồi</button>`
+                        : `<button type="button" data-role-toggle="${escapeHtml(a.uid)}" data-role-make-admin="1" data-role-email="${escapeHtml(a.email || "")}" data-role-name="${escapeHtml(a.displayName || "")}" class="px-2.5 py-1.5 rounded-full lg-pill-sage text-[11px] font-semibold shrink-0 active:scale-95">Cấp Admin</button>`;
+                    const deleteBtn = `<button type="button" data-artist-delete="${escapeHtml(a.uid)}" data-artist-email="${escapeHtml(a.email || "")}" data-artist-name="${escapeHtml(a.displayName || "")}" class="px-2.5 py-1.5 rounded-full lg-pill-rose text-[11px] font-semibold shrink-0 active:scale-95">Xóa</button>`;
+                    actionControls = `<div class="flex items-center gap-1.5 shrink-0">${roleBtn}${deleteBtn}</div>`;
+                }
                 return `
-                    <div class="cos-card p-3.5 flex items-center justify-between gap-3">
+                    <div class="cos-card p-3.5 flex items-center justify-between gap-2.5">
                         <div class="min-w-0">
                             <div class="flex items-center gap-1.5 flex-wrap">
                                 <span class="font-semibold text-xs sm:text-sm truncate">${escapeHtml(a.displayName || a.email || "Họa sĩ")}</span>
@@ -2872,7 +3009,7 @@ function doPost(e) {
                             </div>
                             <div class="text-[11px] lg-text-muted truncate mt-0.5">${escapeHtml(a.email || a.uid)}</div>
                         </div>
-                        ${actionBtn}
+                        ${actionControls}
                     </div>
                 `;
             }).join("");
@@ -2974,21 +3111,27 @@ function doPost(e) {
                         gridEl.innerHTML = entries.map((a, idx) => {
                             const isSelected = adminArtistFilter === a.uid;
                             const initial = a.name.trim().charAt(0).toUpperCase() || "H";
+                            const isRoot = (a.email || "").toLowerCase() === "nhh18052003@gmail.com";
+                            const isSelf = a.uid === cloudUser.uid;
+                            const canDeleteArtist = !isRoot && !isSelf && a.uid && a.uid !== "unknown";
                             return `
-                                <button type="button" data-artist-pick="${escapeHtml(a.uid)}" style="--stagger-idx:${Math.min(idx, 4)}" class="${isSelected ? "lg-card-highlight" : "cos-card"} cos-stagger lg-card-interactive text-left p-4 space-y-2.5">
+                                <div role="button" tabindex="0" data-artist-pick="${escapeHtml(a.uid)}" style="--stagger-idx:${Math.min(idx, 4)}" class="${isSelected ? "lg-card-highlight" : "cos-card"} cos-stagger lg-card-interactive text-left p-4 space-y-2.5 cursor-pointer">
                                     <div class="flex items-center justify-between gap-2">
                                         <div class="flex items-center gap-2.5 min-w-0">
                                             <span class="w-8 h-8 rounded-full ${isSelected ? "lg-pill-sage" : "lg-pill-neutral"} flex items-center justify-center font-display font-bold text-xs shrink-0">${escapeHtml(initial)}</span>
                                             <span class="font-display font-bold text-sm truncate">${escapeHtml(a.name)}</span>
                                         </div>
-                                        ${a.revCount > 0 ? `<span class="px-2 py-0.5 rounded-full lg-pill-clay text-[10px] font-bold shrink-0">${a.revCount} sửa</span>` : (a.isAdmin ? `<span class="px-2 py-0.5 rounded-full lg-pill-sage text-[10px] font-semibold shrink-0">Admin</span>` : "")}
+                                        <div class="flex items-center gap-1.5 shrink-0">
+                                            ${a.revCount > 0 ? `<span class="px-2 py-0.5 rounded-full lg-pill-clay text-[10px] font-bold shrink-0">${a.revCount} sửa</span>` : (a.isAdmin ? `<span class="px-2 py-0.5 rounded-full lg-pill-sage text-[10px] font-semibold shrink-0">Admin</span>` : "")}
+                                            ${canDeleteArtist ? `<button type="button" data-artist-delete="${escapeHtml(a.uid)}" data-artist-email="${escapeHtml(a.email || "")}" data-artist-name="${escapeHtml(a.name)}" aria-label="Xóa tài khoản ${escapeHtml(a.name)}" title="Xóa tài khoản" class="w-7 h-7 rounded-full lg-pill-rose flex items-center justify-center active:scale-90 transition"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"></path></svg></button>` : ""}
+                                        </div>
                                     </div>
                                     <div class="font-display font-bold text-xl lg-text-sage lg-tabular">${formatVND(a.unpaidWage)}</div>
                                     <div class="text-[11px] lg-text-muted font-medium flex items-center justify-between gap-2 pt-1 border-t border-slate-500/10">
                                         <span>${a.activeCount} đơn mở • ${formatArea(a.unpaidArea)} m²</span>
                                         <span class="truncate">Đã chốt: ${formatVND(a.paidWage)}</span>
                                     </div>
-                                </button>
+                                </div>
                             `;
                         }).join("");
                     }
@@ -3041,6 +3184,12 @@ function doPost(e) {
                         <div class="flex items-center justify-between text-xs lg-text-muted pt-1 border-t border-slate-500/10">
                             <span>${activeCount} đơn mở • ${formatArea(unpaidArea)} m²</span>
                             <span>${revCount > 0 ? `${revCount} đơn sửa` : `${orders.length} tổng đơn`}</span>
+                        </div>
+                        <div class="pt-2 border-t border-slate-500/10 flex items-center justify-end">
+                            <button type="button" data-self-delete="1" class="px-3.5 py-2 rounded-2xl lg-pill-rose text-xs font-semibold inline-flex items-center gap-1.5 active:scale-95 transition">
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"></path></svg>
+                                <span>Xóa tài khoản</span>
+                            </button>
                         </div>
                     `;
                 }
@@ -3099,22 +3248,61 @@ function doPost(e) {
             if (btnPull) btnPull.disabled = driveSyncBusy;
         }
 
+        function clearSessionStateOnSignOut() {
+            cloudConnected = false;
+            cloudUser = null;
+            cloudArtists = [];
+            orders = [];
+            adminArtistFilter = "ALL";
+            statusFilter = "ALL";
+            selectionMode = false;
+            selectedOrderIds.clear();
+            batchDrafts = [];
+            pendingDeleteIds = [];
+            pendingRevisionOrderId = null;
+            activeHistoryContext = null;
+            driveOAuthConnected = false;
+            driveSyncBusy = false;
+            if (typeof window.name === "string" && window.name.startsWith(WINDOW_CACHE_PREFIX)) {
+                window.name = "";
+            }
+            document.querySelectorAll("#statusFilterChips .filter-chip").forEach((c) => {
+                const active = c.dataset.statusFilter === "ALL";
+                c.classList.toggle("chip-active", active);
+                c.classList.toggle("cos-glass", !active);
+            });
+            renderAccountUI();
+            renderDriveOAuthUI();
+            renderAll();
+            setSyncIndicator("Chưa đăng nhập", "amber");
+        }
+
         function applyCloudStatePayload(payload) {
             if (!payload || !payload.ready) return;
+            const prevUid = cloudUser?.uid || null;
             isGuestSession = false;
             cloudConnected = true;
             cloudUser = payload.user || null;
-            cloudArtists = Array.isArray(payload.artists) ? payload.artists : [];
+            const isAdmin = Boolean(cloudUser?.isAdmin);
+            cloudArtists = isAdmin && Array.isArray(payload.artists) ? payload.artists : [];
+            if (!isAdmin) {
+                adminArtistFilter = "ALL";
+            }
             if (Array.isArray(payload.orders)) {
-                orders = payload.orders.map(normalizeOrder);
+                const normalized = payload.orders.map(normalizeOrder);
+                orders = (cloudUser && !isAdmin)
+                    ? normalized.filter((o) => o.artistId === cloudUser.uid)
+                    : normalized;
+            } else if (prevUid !== (cloudUser?.uid || null)) {
+                orders = [];
             }
             renderAccountUI();
             renderAll();
-            if (document.getElementById("adminRolesModal")?.classList.contains("modal-open")) {
+            if (isAdmin && document.getElementById("adminRolesModal")?.classList.contains("modal-open")) {
                 renderAdminRolesModal();
             }
             setSyncIndicator(
-                cloudUser?.isAdmin ? "Cloud • Admin" : "Cloud • Đã đồng bộ",
+                isAdmin ? "Cloud • Admin" : "Cloud • Đã đồng bộ",
                 "emerald"
             );
             saveToLocalDB();
@@ -3125,12 +3313,24 @@ function doPost(e) {
             cloudConnected = false;
             cloudUser = null;
             cloudArtists = [];
+            adminArtistFilter = "ALL";
+            orders = [];
             await loadFromLocalDB();
             renderAccountUI();
             renderDriveOAuthUI();
             renderAll();
-            setSyncIndicator(driveOAuthConnected ? "Khách • Google Drive" : "Chế độ Khách • Lưu trên máy", "emerald");
+            setSyncIndicator("Chế độ Khách • Lưu trên máy", "emerald");
         }
+
+        window.__onCloudSignedOut = function() {
+            isGuestSession = false;
+            if (!domReady) {
+                pendingCloudPayload = null;
+                pendingGuestReady = false;
+                return;
+            }
+            clearSessionStateOnSignOut();
+        };
 
         window.__onGuestModeReady = function() {
             if (!domReady) {
@@ -3379,57 +3579,107 @@ function doPost(e) {
             });
         }
 
+        function getLocalDbRecordKey() {
+            if (cloudConnected && cloudUser?.uid) {
+                return "user_" + cloudUser.uid;
+            }
+            return "guest";
+        }
+
         async function saveToLocalDB() {
+            const recordKey = getLocalDbRecordKey();
+            const isStandalone = !NativeBridge.hasCloudBridge() && !window.__IS_WEB_PWA;
+            const allowSyncMeta = isAdminUser() || isStandalone;
+            const scopedOrdersToSave = getScopedOrders();
             try {
                 const db = await openDB();
                 await new Promise((resolve, reject) => {
                     const tx = db.transaction(STORE_NAME, "readwrite");
-                    tx.objectStore(STORE_NAME).put({ orders, driveConfig, sheetConfig }, "main");
+                    const store = tx.objectStore(STORE_NAME);
+                    store.put({
+                        orders: scopedOrdersToSave,
+                        driveConfig: allowSyncMeta ? driveConfig : { gasUrl: "" },
+                        sheetConfig: allowSyncMeta ? sheetConfig : { csvUrl: "" }
+                    }, recordKey);
+                    // Clear legacy shared "main" record so Admin orders never leak into Guest/other accounts
+                    if (!isStandalone) {
+                        try { store.delete("main"); } catch (_) {}
+                    }
                     tx.oncomplete = () => resolve();
                     tx.onerror = () => reject(tx.error);
                 });
             } catch (err) {
                 console.warn("IndexedDB save fallback:", err);
             }
-            try {
-                localStorage.setItem(LS_META_KEY, JSON.stringify({ driveConfig, sheetConfig }));
-            } catch (e) {}
-            try {
-                const cachePayload = JSON.stringify({ orders, driveConfig, sheetConfig });
-                if (cachePayload.length < 4500000) {
-                    window.name = WINDOW_CACHE_PREFIX + cachePayload;
-                }
-            } catch (e) {}
+            if (allowSyncMeta) {
+                try {
+                    localStorage.setItem(LS_META_KEY, JSON.stringify({ driveConfig, sheetConfig }));
+                } catch (e) {}
+            }
+            if (isStandalone) {
+                try {
+                    const cachePayload = JSON.stringify({ orders: scopedOrdersToSave, driveConfig, sheetConfig });
+                    if (cachePayload.length < 4500000) {
+                        window.name = WINDOW_CACHE_PREFIX + cachePayload;
+                    }
+                } catch (e) {}
+            } else if (typeof window.name === "string" && window.name.startsWith(WINDOW_CACHE_PREFIX)) {
+                window.name = "";
+            }
         }
 
         async function loadFromLocalDB() {
-            try {
-                const metaRaw = localStorage.getItem(LS_META_KEY);
-                if (metaRaw) {
-                    const meta = JSON.parse(metaRaw);
-                    if (meta.driveConfig?.gasUrl) driveConfig.gasUrl = meta.driveConfig.gasUrl;
-                    if (meta.sheetConfig?.csvUrl) sheetConfig.csvUrl = meta.sheetConfig.csvUrl;
-                }
-            } catch (e) {}
+            const isStandalone = !NativeBridge.hasCloudBridge() && !window.__IS_WEB_PWA;
+            const recordKey = getLocalDbRecordKey();
+            const allowSyncMeta = isAdminUser() || isStandalone;
+
+            if (allowSyncMeta) {
+                try {
+                    const metaRaw = localStorage.getItem(LS_META_KEY);
+                    if (metaRaw) {
+                        const meta = JSON.parse(metaRaw);
+                        if (meta.driveConfig?.gasUrl) driveConfig.gasUrl = meta.driveConfig.gasUrl;
+                        if (meta.sheetConfig?.csvUrl) sheetConfig.csvUrl = meta.sheetConfig.csvUrl;
+                    }
+                } catch (e) {}
+            } else {
+                driveConfig.gasUrl = "";
+                sheetConfig.csvUrl = "";
+            }
 
             try {
                 const db = await openDB();
                 const data = await new Promise((resolve, reject) => {
                     const tx = db.transaction(STORE_NAME, "readonly");
-                    const req = tx.objectStore(STORE_NAME).get("main");
+                    const store = tx.objectStore(STORE_NAME);
+                    const req = store.get(recordKey);
                     req.onsuccess = () => resolve(req.result);
                     req.onerror = () => reject(req.error);
                 });
                 if (data) {
                     if (Array.isArray(data.orders)) orders = data.orders.map(normalizeOrder);
-                    if (data.driveConfig?.gasUrl) driveConfig.gasUrl = data.driveConfig.gasUrl;
-                    if (data.sheetConfig?.csvUrl) sheetConfig.csvUrl = data.sheetConfig.csvUrl;
+                    if (allowSyncMeta) {
+                        if (data.driveConfig?.gasUrl) driveConfig.gasUrl = data.driveConfig.gasUrl;
+                        if (data.sheetConfig?.csvUrl) sheetConfig.csvUrl = data.sheetConfig.csvUrl;
+                    }
+                } else if (isStandalone) {
+                    const legacyData = await new Promise((resolve, reject) => {
+                        const tx = db.transaction(STORE_NAME, "readonly");
+                        const req = tx.objectStore(STORE_NAME).get("main");
+                        req.onsuccess = () => resolve(req.result);
+                        req.onerror = () => reject(req.error);
+                    });
+                    if (legacyData) {
+                        if (Array.isArray(legacyData.orders)) orders = legacyData.orders.map(normalizeOrder);
+                        if (legacyData.driveConfig?.gasUrl) driveConfig.gasUrl = legacyData.driveConfig.gasUrl;
+                        if (legacyData.sheetConfig?.csvUrl) sheetConfig.csvUrl = legacyData.sheetConfig.csvUrl;
+                    }
                 }
             } catch (err) {
                 console.warn("IndexedDB load error:", err);
             }
 
-            if (orders.length === 0 && typeof window.name === "string" && window.name.startsWith(WINDOW_CACHE_PREFIX)) {
+            if (isStandalone && orders.length === 0 && typeof window.name === "string" && window.name.startsWith(WINDOW_CACHE_PREFIX)) {
                 try {
                     const cached = JSON.parse(window.name.slice(WINDOW_CACHE_PREFIX.length));
                     if (Array.isArray(cached.orders) && cached.orders.length > 0) {
@@ -3444,8 +3694,10 @@ function doPost(e) {
                 orders = PRESET_EMBED_ORDERS.map(normalizeOrder);
             }
 
-            if (PRESET_GAS_URL && !driveConfig.gasUrl) driveConfig.gasUrl = PRESET_GAS_URL;
-            if (PRESET_SHEET_URL && !sheetConfig.csvUrl) sheetConfig.csvUrl = PRESET_SHEET_URL;
+            if (allowSyncMeta) {
+                if (PRESET_GAS_URL && !driveConfig.gasUrl) driveConfig.gasUrl = PRESET_GAS_URL;
+                if (PRESET_SHEET_URL && !sheetConfig.csvUrl) sheetConfig.csvUrl = PRESET_SHEET_URL;
+            }
         }
 
         async function requestPersistentStorageInfo() {
@@ -3489,6 +3741,7 @@ function doPost(e) {
            4. ĐỒNG BỘ GOOGLE DRIVE & GOOGLE SHEET
            ========================================================= */
         async function uploadPendingImagesToDrive() {
+            if ((NativeBridge.hasCloudBridge() || window.__IS_WEB_PWA) && !isAdminUser()) return;
             if (!driveConfig.gasUrl) return;
             const updatedForCloud = [];
             for (let i = 0; i < orders.length; i++) {
@@ -3521,6 +3774,10 @@ function doPost(e) {
         }
 
         async function pushToDrive(silent = true) {
+            if ((NativeBridge.hasCloudBridge() || window.__IS_WEB_PWA) && !isAdminUser()) {
+                if (!silent) showToast("Chỉ quản trị viên mới được đồng bộ Google Drive.", "warning");
+                return;
+            }
             if (!silent && driveOAuthConnected && NativeBridge.hasDriveBridge()) {
                 driveSyncBusy = true;
                 renderDriveOAuthUI();
@@ -3558,6 +3815,10 @@ function doPost(e) {
         }
 
         async function pullFromDrive(silent = false) {
+            if ((NativeBridge.hasCloudBridge() || window.__IS_WEB_PWA) && !isAdminUser()) {
+                if (!silent) showToast("Chỉ quản trị viên mới được đồng bộ Google Drive.", "warning");
+                return;
+            }
             if (!silent && driveOAuthConnected && NativeBridge.hasDriveBridge()) {
                 driveSyncBusy = true;
                 renderDriveOAuthUI();
@@ -3654,6 +3915,10 @@ function doPost(e) {
         }
 
         async function syncFromGoogleSheet(silent = false) {
+            if ((NativeBridge.hasCloudBridge() || window.__IS_WEB_PWA) && !isAdminUser()) {
+                if (!silent) showToast("Chỉ quản trị viên mới được đồng bộ Google Sheet.", "warning");
+                return;
+            }
             if (!sheetConfig.csvUrl) {
                 if (!silent) showToast("Chưa nhập link CSV Google Sheet!", "warning");
                 return;
@@ -3726,7 +3991,7 @@ function doPost(e) {
             localDirty = true;
             await saveToLocalDB();
             requestPersistentStorageInfo();
-            if (!cloudConnected && driveConfig.gasUrl) {
+            if (!cloudConnected && !NativeBridge.hasCloudBridge() && !window.__IS_WEB_PWA && driveConfig.gasUrl) {
                 pushToDrive(true);
             }
         }
@@ -3773,6 +4038,10 @@ function doPost(e) {
 
         function switchPage(targetPage, direction = null, silentHaptic = false, fromUserTap = false) {
             if (!PAGE_TITLES[targetPage]) return;
+            if (!isAdminUser() && ADMIN_ONLY_PAGES.has(targetPage)) {
+                targetPage = "orders";
+            }
+            const visibleDock = getVisibleDockPages();
             const prevPage = currentPage;
             if (!silentHaptic && targetPage !== prevPage) NativeBridge.hapticSelection();
 
@@ -3783,10 +4052,11 @@ function doPost(e) {
                 }
             }
 
-            const prevIdx = DOCK_PAGES.indexOf(prevPage);
-            const nextIdx = DOCK_PAGES.indexOf(targetPage);
+            const prevIdx = visibleDock.indexOf(prevPage);
+            const nextIdx = visibleDock.indexOf(targetPage);
 
-            if (DOCK_PAGES.includes(prevPage)) lastMainPage = prevPage;
+            if (visibleDock.includes(prevPage)) lastMainPage = prevPage;
+            if (!visibleDock.includes(lastMainPage)) lastMainPage = "orders";
 
             let animClass = "";
             if (targetPage === "search" && fromUserTap) {
@@ -3884,9 +4154,10 @@ function doPost(e) {
                 const dy = lastDy;
 
                 if (mode === "horizontal") {
-                    const idx = DOCK_PAGES.indexOf(currentPage);
+                    const dockPages = getVisibleDockPages();
+                    const idx = dockPages.indexOf(currentPage);
                     const atLeftEdge = idx === 0 && dx > 0;
-                    const atRightEdge = idx === DOCK_PAGES.length - 1 && dx < 0;
+                    const atRightEdge = idx === dockPages.length - 1 && dx < 0;
                     const resist = (atLeftEdge || atRightEdge) ? 0.14 : 0.38;
                     const tx = dx * resist;
                     const progress = Math.min(1, Math.abs(dx) / Math.max(220, window.innerWidth * 0.62));
@@ -3949,7 +4220,7 @@ function doPost(e) {
 
                 if (!mode) {
                     if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.35) {
-                        if (DOCK_PAGES.includes(currentPage)) {
+                        if (getVisibleDockPages().includes(currentPage)) {
                             mode = "horizontal";
                             const pageEl = getActivePageEl();
                             if (pageEl) {
@@ -3980,17 +4251,18 @@ function doPost(e) {
                 pendingMove = false;
 
                 if (mode === "horizontal") {
-                    const idx = DOCK_PAGES.indexOf(currentPage);
+                    const dockPages = getVisibleDockPages();
+                    const idx = dockPages.indexOf(currentPage);
                     const elapsed = Math.max(1, performance.now() - startTime);
                     const velocity = Math.abs(lastDx) / elapsed;
                     const shouldSwitch = Math.abs(lastDx) > 58 || (velocity > 0.36 && Math.abs(lastDx) > 28);
 
                     if (indicator) indicator.classList.remove("dragging");
 
-                    if (shouldSwitch && lastDx < 0 && idx < DOCK_PAGES.length - 1) {
-                        switchPage(DOCK_PAGES[idx + 1], "right", false, false);
+                    if (shouldSwitch && lastDx < 0 && idx >= 0 && idx < dockPages.length - 1) {
+                        switchPage(dockPages[idx + 1], "right", false, false);
                     } else if (shouldSwitch && lastDx > 0 && idx > 0) {
-                        switchPage(DOCK_PAGES[idx - 1], "left", false, false);
+                        switchPage(dockPages[idx - 1], "left", false, false);
                     } else {
                         const pageEl = getActivePageEl();
                         if (pageEl) {
@@ -4015,9 +4287,11 @@ function doPost(e) {
                             if (cloudConnected && NativeBridge.hasCloudBridge()) {
                                 NativeBridge.cloudRefresh();
                                 showToast("Đã làm mới dữ liệu từ Cloud!", "success");
-                            } else if ((driveOAuthConnected && NativeBridge.hasDriveBridge()) || driveConfig.gasUrl) await pullFromDrive(false);
-                            else if (sheetConfig.csvUrl) await syncFromGoogleSheet(false);
-                            else {
+                            } else if (isAdminUser() && ((driveOAuthConnected && NativeBridge.hasDriveBridge()) || driveConfig.gasUrl)) {
+                                await pullFromDrive(false);
+                            } else if (isAdminUser() && sheetConfig.csvUrl) {
+                                await syncFromGoogleSheet(false);
+                            } else {
                                 renderAll();
                                 showToast("Đã làm mới dữ liệu trên máy!", "info");
                             }
@@ -4079,7 +4353,7 @@ function doPost(e) {
                 closeSpringModal("imageViewerModal");
                 return "handled";
             }
-            for (const modalId of ["adminRolesModal", "deleteModal", "revisionModal", "payoutModal"]) {
+            for (const modalId of ["accountDeleteModal", "adminRolesModal", "deleteModal", "revisionModal", "payoutModal"]) {
                 if (document.getElementById(modalId)?.classList.contains("modal-open")) {
                     closeSpringModal(modalId);
                     return "handled";
@@ -4987,6 +5261,7 @@ function doPost(e) {
                 switchPage("add", "right", true, true);
             });
             document.getElementById("btnHeaderQuickRefresh")?.addEventListener("click", async () => {
+                if (!isAdminUser()) return;
                 NativeBridge.hapticLight();
                 if (cloudConnected && NativeBridge.hasCloudBridge()) {
                     NativeBridge.cloudRefresh();
@@ -5051,7 +5326,60 @@ function doPost(e) {
                 renderAll();
                 showToast("Đang hiển thị tất cả họa sĩ.", "info");
             });
+            function openAdminArtistDeleteModal(uid, email, name) {
+                if (!cloudUser?.isAdmin || !uid) return;
+                const display = name || email || "họa sĩ";
+                const artistOrdersCount = orders.filter((o) => o.artistId === uid).length;
+                pendingAccountDelete = { mode: "admin-artist", uid, email: email || "", name: display };
+                const titleEl = document.getElementById("accountDeleteTitle");
+                const textEl = document.getElementById("accountDeleteText");
+                const chkEl = document.getElementById("chkDeleteAccountOrders");
+                const chkLabel = document.getElementById("chkDeleteAccountOrdersLabel");
+                if (titleEl) titleEl.textContent = "Xóa tài khoản họa sĩ";
+                if (textEl) {
+                    textEl.textContent = `Bạn có chắc muốn xóa tài khoản "${display}"${email ? ` (${email})` : ""} khỏi danh sách xưởng tranh không?`;
+                }
+                if (chkEl) chkEl.checked = false;
+                if (chkLabel) {
+                    chkLabel.textContent = artistOrdersCount > 0
+                        ? `Xóa kèm toàn bộ ${artistOrdersCount} đơn tranh của họa sĩ này`
+                        : "Xóa kèm các đơn tranh của họa sĩ này (nếu có)";
+                }
+                openSpringModal("accountDeleteModal");
+            }
+
+            function openSelfDeleteAccountModal() {
+                if (!cloudUser) return;
+                pendingAccountDelete = { mode: "self" };
+                const titleEl = document.getElementById("accountDeleteTitle");
+                const textEl = document.getElementById("accountDeleteText");
+                const chkEl = document.getElementById("chkDeleteAccountOrders");
+                const chkLabel = document.getElementById("chkDeleteAccountOrdersLabel");
+                if (titleEl) titleEl.textContent = "Xóa tài khoản của bạn";
+                if (textEl) {
+                    textEl.textContent = `Tài khoản ${cloudUser.email || cloudUser.displayName || ""} sẽ bị xóa khỏi hệ thống và đăng xuất ngay lập tức. Hành động này không thể hoàn tác.`;
+                }
+                if (chkEl) chkEl.checked = false;
+                if (chkLabel) {
+                    chkLabel.textContent = cloudUser.isAdmin
+                        ? "Xóa kèm các đơn tranh do tài khoản này tạo"
+                        : "Xóa kèm các đơn tranh chưa chốt thanh toán của tôi";
+                }
+                openSpringModal("accountDeleteModal");
+            }
+
             document.getElementById("artistsSummaryGrid")?.addEventListener("click", (e) => {
+                const delBtn = e.target.closest("[data-artist-delete]");
+                if (delBtn) {
+                    e.stopPropagation();
+                    NativeBridge.hapticMedium();
+                    openAdminArtistDeleteModal(
+                        delBtn.dataset.artistDelete,
+                        delBtn.dataset.artistEmail || "",
+                        delBtn.dataset.artistName || ""
+                    );
+                    return;
+                }
                 const target = e.target.closest("[data-artist-pick]");
                 if (!target) return;
                 NativeBridge.hapticSelection();
@@ -5061,7 +5389,28 @@ function doPost(e) {
                 renderAll();
                 switchPage("orders", "left", true);
             });
-            function handleRoleToggleClick(e) {
+            document.getElementById("artistSelfSummaryCard")?.addEventListener("click", (e) => {
+                if (!e.target.closest("[data-self-delete]")) return;
+                NativeBridge.hapticMedium();
+                openSelfDeleteAccountModal();
+            });
+            function handleRoleListClick(e) {
+                const selfDel = e.target.closest("[data-self-delete]");
+                if (selfDel) {
+                    NativeBridge.hapticMedium();
+                    openSelfDeleteAccountModal();
+                    return;
+                }
+                const delBtn = e.target.closest("[data-artist-delete]");
+                if (delBtn) {
+                    NativeBridge.hapticMedium();
+                    openAdminArtistDeleteModal(
+                        delBtn.dataset.artistDelete,
+                        delBtn.dataset.artistEmail || "",
+                        delBtn.dataset.artistName || ""
+                    );
+                    return;
+                }
                 const btn = e.target.closest("[data-role-toggle]");
                 if (!btn) return;
                 NativeBridge.hapticMedium();
@@ -5071,12 +5420,36 @@ function doPost(e) {
                 const name = btn.dataset.roleName || "";
                 NativeBridge.cloudSetAdminRole(uid, email, name, makeAdmin);
             }
-            document.getElementById("adminRolesList")?.addEventListener("click", handleRoleToggleClick);
-            document.getElementById("artistsInlineRolesList")?.addEventListener("click", handleRoleToggleClick);
+            document.getElementById("adminRolesList")?.addEventListener("click", handleRoleListClick);
+            document.getElementById("artistsInlineRolesList")?.addEventListener("click", handleRoleListClick);
             document.getElementById("menuSignOut")?.addEventListener("click", () => {
                 closeTopMenu();
                 NativeBridge.hapticMedium();
+                clearSessionStateOnSignOut();
                 NativeBridge.signOut();
+            });
+            document.getElementById("menuDeleteAccount")?.addEventListener("click", () => {
+                closeTopMenu();
+                NativeBridge.hapticMedium();
+                openSelfDeleteAccountModal();
+            });
+            document.getElementById("btnCancelAccountDelete")?.addEventListener("click", () => {
+                pendingAccountDelete = null;
+                closeSpringModal("accountDeleteModal");
+            });
+            document.getElementById("btnConfirmAccountDelete")?.addEventListener("click", () => {
+                const req = pendingAccountDelete;
+                pendingAccountDelete = null;
+                const deleteOrders = Boolean(document.getElementById("chkDeleteAccountOrders")?.checked);
+                closeSpringModal("accountDeleteModal");
+                if (!req) return;
+                NativeBridge.hapticMedium();
+                if (req.mode === "admin-artist") {
+                    if (adminArtistFilter === req.uid) adminArtistFilter = "ALL";
+                    NativeBridge.cloudDeleteArtist(req.uid, req.email, req.name, deleteOrders);
+                } else if (req.mode === "self") {
+                    NativeBridge.cloudDeleteOwnAccount(deleteOrders);
+                }
             });
 
             document.getElementById("menuToggleTheme").addEventListener("click", () => {
@@ -5857,7 +6230,7 @@ function doPost(e) {
                 a.click();
             });
 
-            ["historyDetailModal", "payoutModal", "revisionModal", "deleteModal", "imageViewerModal", "adminRolesModal"].forEach((modalId) => {
+            ["historyDetailModal", "payoutModal", "revisionModal", "deleteModal", "accountDeleteModal", "imageViewerModal", "adminRolesModal"].forEach((modalId) => {
                 const el = document.getElementById(modalId);
                 el?.addEventListener("click", (e) => {
                     if (e.target === el) {
@@ -5906,6 +6279,7 @@ function doPost(e) {
 
             bindAllEvents();
             resetOrderForm();
+            applyRoleUiVisibility();
             driveOAuthConnected = NativeBridge.isDriveConnected();
             renderDriveOAuthUI();
             domReady = true;
@@ -5923,7 +6297,7 @@ function doPost(e) {
             } else {
                 await loadFromLocalDB();
                 renderAll();
-                if (driveConfig.gasUrl) {
+                if (isAdminUser() && driveConfig.gasUrl) {
                     pullFromDrive(true);
                 }
             }

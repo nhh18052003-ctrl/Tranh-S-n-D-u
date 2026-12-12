@@ -34,6 +34,8 @@ class AndroidWebBridge(
     private val onCloudUpsertOrdersBatch: (String) -> Unit = {},
     private val onCloudDeleteOrders: (String) -> Unit = {},
     private val onCloudSetAdminRole: (String, String, String, Boolean) -> Unit = { _, _, _, _ -> },
+    private val onCloudDeleteArtist: (String, String, String, Boolean) -> Unit = { _, _, _, _ -> },
+    private val onCloudDeleteOwnAccount: (Boolean) -> Unit = {},
     private val onCloudRefresh: () -> Unit = {},
     private val onSignOutRequested: () -> Unit = {},
     private val onRequestSignIn: () -> Unit = {},
@@ -116,6 +118,16 @@ class AndroidWebBridge(
     @JavascriptInterface
     fun cloudSetAdminRole(targetUid: String, email: String, displayName: String, makeAdmin: Boolean) {
         mainHandler.post { onCloudSetAdminRole(targetUid, email, displayName, makeAdmin) }
+    }
+
+    @JavascriptInterface
+    fun cloudDeleteArtist(targetUid: String, email: String, displayName: String, deleteOrders: Boolean) {
+        mainHandler.post { onCloudDeleteArtist(targetUid, email, displayName, deleteOrders) }
+    }
+
+    @JavascriptInterface
+    fun cloudDeleteOwnAccount(deleteOrders: Boolean) {
+        mainHandler.post { onCloudDeleteOwnAccount(deleteOrders) }
     }
 
     @JavascriptInterface

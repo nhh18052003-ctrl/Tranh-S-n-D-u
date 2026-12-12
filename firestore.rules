@@ -10,158 +10,140 @@ service cloud.firestore {
     function isValidId(id) {
       return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
-    function incoming() {
-      return request.resource.data;
-    }
-    function existing() {
-      return resource.data;
-    }
     function isSignedIn() {
       return request.auth != null;
     }
-    function isBootstrappedAdmin() {
-      return isSignedIn() &&
-             request.auth.token.email == 'nhh18052003@gmail.com' &&
-             request.auth.token.email_verified == true;
-    }
     function isAdmin() {
-      return isBootstrappedAdmin() ||
-             (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
-    }
-
-    // Entity validation blueprints
-    function isValidArtistProfile(data) {
-      return data.userId is string && isValidId(data.userId) &&
-             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
-             data.email is string && data.email.size() <= 160 &&
-             (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 1000)) &&
-             data.role is string && data.role == 'artist' &&
-             data.createdAt is timestamp && data.createdAt <= request.time &&
-             data.updatedAt is timestamp && data.updatedAt <= request.time;
-    }
-
-    function isValidAdminRecord(data) {
-      return data.adminUid is string && isValidId(data.adminUid) &&
-             data.email is string && data.email.size() <= 160 &&
-             data.displayName is string && data.displayName.size() <= 100 &&
-             data.grantedBy is string && isValidId(data.grantedBy) &&
-             data.createdAt is timestamp && data.createdAt <= request.time;
-    }
-
-    function isValidPaintingOrder(data) {
-      return data.artistId is string && isValidId(data.artistId) &&
-             data.artistName is string && data.artistName.size() >= 1 && data.artistName.size() <= 100 &&
-             data.artistEmail is string && data.artistEmail.size() <= 160 &&
-             data.orderDate is string && data.orderDate.size() <= 20 &&
-             data.deadline is string && data.deadline.size() <= 20 &&
-             data.paintingTitle is string && data.paintingTitle.size() >= 1 && data.paintingTitle.size() <= 200 &&
-             (data.lengthCm is int || data.lengthCm is float) && data.lengthCm >= 0 && data.lengthCm <= 10000 &&
-             (data.widthCm is int || data.widthCm is float) && data.widthCm >= 0 && data.widthCm <= 10000 &&
-             data.phone is string && data.phone.size() <= 40 &&
-             data.address is string && data.address.size() <= 300 &&
-             data.status is string && data.status in ['Đang vẽ', 'Chờ duyệt', 'Khách báo sửa', 'Hoàn thành', 'Đã giao'] &&
-             data.revisionNote is string && data.revisionNote.size() <= 500 &&
-             (!('imageData' in data) || (data.imageData is string && data.imageData.size() <= 260000)) &&
-             data.paid is bool &&
-             data.paidDate is string && data.paidDate.size() <= 20 &&
-             data.paidBatchId is string && data.paidBatchId.size() <= 128 &&
-             data.paidBatchLabel is string && data.paidBatchLabel.size() <= 120 &&
-             data.createdAt is timestamp && data.createdAt <= request.time &&
-             data.updatedAt is timestamp && data.updatedAt <= request.time;
+      return isSignedIn() && (
+        (request.auth.token.email == 'nhh18052003@gmail.com' && request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
     }
 
     // 1. Artist profiles (PII-isolated to owner and verified admins)
     match /users/{userId} {
+      function isValidArtistProfile(data) {
+        return data.userId is string && isValidId(data.userId) &&
+               data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+               data.email is string && data.email.size() <= 160 &&
+               (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 1000)) &&
+               data.role is string && data.role == 'artist' &&
+               data.createdAt is timestamp && data.createdAt <= request.time &&
+               data.updatedAt is timestamp && data.updatedAt <= request.time;
+      }
+
       allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
       allow list: if isSignedIn() && isAdmin();
 
       allow create: if isSignedIn() &&
                        isValidId(userId) &&
                        request.auth.uid == userId &&
-                       incoming().userId == request.auth.uid &&
-                       incoming().role == 'artist' &&
-                       incoming().keys().hasAll(['userId', 'displayName', 'email', 'role', 'createdAt', 'updatedAt']) &&
-                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'photoUrl', 'role', 'createdAt', 'updatedAt']) &&
-                       isValidArtistProfile(incoming());
+                       request.resource.data.userId == request.auth.uid &&
+                       request.resource.data.role == 'artist' &&
+                       request.resource.data.keys().hasAll(['userId', 'displayName', 'email', 'role', 'createdAt', 'updatedAt']) &&
+                       request.resource.data.keys().hasOnly(['userId', 'displayName', 'email', 'photoUrl', 'role', 'createdAt', 'updatedAt']) &&
+                       isValidArtistProfile(request.resource.data);
 
       allow update: if isSignedIn() &&
                        isValidId(userId) &&
-                       isValidArtistProfile(incoming()) &&
-                       incoming().userId == existing().userId &&
-                       incoming().role == existing().role &&
-                       incoming().createdAt == existing().createdAt && (
+                       isValidArtistProfile(request.resource.data) &&
+                       request.resource.data.userId == resource.data.userId &&
+                       request.resource.data.role == resource.data.role &&
+                       request.resource.data.createdAt == resource.data.createdAt && (
                          (request.auth.uid == userId &&
-                          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoUrl', 'updatedAt'])) ||
+                          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'email', 'photoUrl', 'updatedAt'])) ||
                          (isAdmin() &&
-                          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']))
+                          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'updatedAt']))
                        );
 
-      allow delete: if isSignedIn() && isValidId(userId) && isAdmin();
+      allow delete: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
     }
 
-    // 2. Delegated admin registry (only admins can manage)
+    // 2. Delegated admin registry (only admins can manage; self-delete allowed on account deletion)
     match /admins/{adminUid} {
+      function isValidAdminRecord(data) {
+        return data.adminUid is string && isValidId(data.adminUid) &&
+               data.email is string && data.email.size() <= 160 &&
+               data.displayName is string && data.displayName.size() <= 100 &&
+               data.grantedBy is string && isValidId(data.grantedBy) &&
+               data.createdAt is timestamp && data.createdAt <= request.time;
+      }
+
       allow get: if isSignedIn() && isValidId(adminUid) && (request.auth.uid == adminUid || isAdmin());
       allow list: if isSignedIn() && isAdmin();
 
       allow create: if isSignedIn() &&
                        isValidId(adminUid) &&
                        isAdmin() &&
-                       incoming().adminUid == adminUid &&
-                       incoming().grantedBy == request.auth.uid &&
-                       incoming().keys().hasAll(['adminUid', 'email', 'displayName', 'grantedBy', 'createdAt']) &&
-                       incoming().keys().hasOnly(['adminUid', 'email', 'displayName', 'grantedBy', 'createdAt']) &&
-                       isValidAdminRecord(incoming());
+                       request.resource.data.adminUid == adminUid &&
+                       request.resource.data.grantedBy == request.auth.uid &&
+                       request.resource.data.keys().hasAll(['adminUid', 'email', 'displayName', 'grantedBy', 'createdAt']) &&
+                       request.resource.data.keys().hasOnly(['adminUid', 'email', 'displayName', 'grantedBy', 'createdAt']) &&
+                       isValidAdminRecord(request.resource.data);
 
       allow update: if false;
-      allow delete: if isSignedIn() && isValidId(adminUid) && isAdmin();
+      allow delete: if isSignedIn() && isValidId(adminUid) && (request.auth.uid == adminUid || isAdmin());
     }
 
     // 3. Oil painting orders (per-artist isolation + admin global aggregation)
     match /orders/{orderId} {
-      allow get: if isSignedIn() && isValidId(orderId) && (resource == null || existing().artistId == request.auth.uid || isAdmin());
+      function isValidPaintingOrder(data) {
+        return data.artistId is string && isValidId(data.artistId) &&
+               data.artistName is string && data.artistName.size() >= 1 && data.artistName.size() <= 100 &&
+               data.artistEmail is string && data.artistEmail.size() <= 160 &&
+               data.orderDate is string && data.orderDate.size() <= 20 &&
+               data.deadline is string && data.deadline.size() <= 20 &&
+               data.paintingTitle is string && data.paintingTitle.size() >= 1 && data.paintingTitle.size() <= 200 &&
+               (data.lengthCm is int || data.lengthCm is float) && data.lengthCm >= 0 && data.lengthCm <= 10000 &&
+               (data.widthCm is int || data.widthCm is float) && data.widthCm >= 0 && data.widthCm <= 10000 &&
+               data.phone is string && data.phone.size() <= 40 &&
+               data.address is string && data.address.size() <= 300 &&
+               data.status is string && data.status in ['Đang vẽ', 'Chờ duyệt', 'Khách báo sửa', 'Hoàn thành', 'Đã giao'] &&
+               data.revisionNote is string && data.revisionNote.size() <= 500 &&
+               (!('imageData' in data) || (data.imageData is string && data.imageData.size() <= 260000)) &&
+               data.paid is bool &&
+               data.paidDate is string && data.paidDate.size() <= 20 &&
+               data.paidBatchId is string && data.paidBatchId.size() <= 128 &&
+               data.paidBatchLabel is string && data.paidBatchLabel.size() <= 120 &&
+               data.createdAt is timestamp && data.createdAt <= request.time &&
+               data.updatedAt is timestamp && data.updatedAt <= request.time;
+      }
+
+      allow get: if isSignedIn() && isValidId(orderId) && (resource == null || resource.data.artistId == request.auth.uid || isAdmin());
       allow list: if isSignedIn() && (resource.data.artistId == request.auth.uid || isAdmin());
 
       allow create: if isSignedIn() &&
                        isValidId(orderId) &&
-                       isValidPaintingOrder(incoming()) &&
-                       incoming().keys().hasAll([
+                       isValidPaintingOrder(request.resource.data) &&
+                       request.resource.data.keys().hasAll([
                          'artistId', 'artistName', 'artistEmail', 'orderDate', 'deadline',
                          'paintingTitle', 'lengthCm', 'widthCm', 'phone', 'address',
                          'status', 'revisionNote', 'paid', 'paidDate', 'paidBatchId',
                          'paidBatchLabel', 'createdAt', 'updatedAt'
                        ]) &&
-                       incoming().keys().hasOnly([
+                       request.resource.data.keys().hasOnly([
                          'artistId', 'artistName', 'artistEmail', 'orderDate', 'deadline',
                          'paintingTitle', 'lengthCm', 'widthCm', 'phone', 'address',
                          'status', 'revisionNote', 'imageData', 'paid', 'paidDate',
                          'paidBatchId', 'paidBatchLabel', 'createdAt', 'updatedAt'
                        ]) &&
-                       (incoming().artistId == request.auth.uid || isAdmin());
+                       (request.resource.data.artistId == request.auth.uid || isAdmin());
 
       allow update: if isSignedIn() &&
                        isValidId(orderId) &&
-                       isValidPaintingOrder(incoming()) &&
-                       incoming().artistId == existing().artistId &&
-                       incoming().createdAt == existing().createdAt && (
-                         (isAdmin() &&
-                          incoming().diff(existing()).affectedKeys().hasOnly([
-                            'artistName', 'artistEmail', 'orderDate', 'deadline', 'paintingTitle',
-                            'lengthCm', 'widthCm', 'phone', 'address', 'status', 'revisionNote',
-                            'imageData', 'paid', 'paidDate', 'paidBatchId', 'paidBatchLabel', 'updatedAt'
-                          ])) ||
-                         (existing().artistId == request.auth.uid &&
-                          !existing().paid &&
-                          incoming().diff(existing()).affectedKeys().hasOnly([
-                            'artistName', 'artistEmail', 'orderDate', 'deadline', 'paintingTitle',
-                            'lengthCm', 'widthCm', 'phone', 'address', 'status', 'revisionNote',
-                            'imageData', 'paid', 'paidDate', 'paidBatchId', 'paidBatchLabel', 'updatedAt'
-                          ]))
-                       );
+                       isValidPaintingOrder(request.resource.data) &&
+                       request.resource.data.artistId == resource.data.artistId &&
+                       request.resource.data.createdAt == resource.data.createdAt &&
+                       request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                         'artistName', 'artistEmail', 'orderDate', 'deadline', 'paintingTitle',
+                         'lengthCm', 'widthCm', 'phone', 'address', 'status', 'revisionNote',
+                         'imageData', 'paid', 'paidDate', 'paidBatchId', 'paidBatchLabel', 'updatedAt'
+                       ]) &&
+                       (isAdmin() || (resource.data.artistId == request.auth.uid && !resource.data.paid));
 
       allow delete: if isSignedIn() &&
                        isValidId(orderId) &&
-                       ((existing().artistId == request.auth.uid && !existing().paid) || isAdmin());
+                       ((resource.data.artistId == request.auth.uid && !resource.data.paid) || isAdmin());
     }
   }
 }

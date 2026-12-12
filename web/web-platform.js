@@ -8,6 +8,7 @@ import {
     reauthenticateWithPopup,
     reauthenticateWithRedirect,
     getRedirectResult,
+    deleteUser,
     signOut as firebaseSignOut
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 import {
@@ -15,6 +16,7 @@ import {
     collection,
     doc,
     getDoc,
+    getDocs,
     setDoc,
     updateDoc,
     deleteDoc,
@@ -270,6 +272,9 @@ import {
         };
         if (typeof window.__onCloudStateUpdated === "function") {
             window.__onCloudStateUpdated(payload);
+        }
+        if (currentIsAdmin && driveAccessToken && Date.now() < driveTokenExpiresAt - 30000) {
+            window.__onDriveStatusChanged?.(true, "");
         }
     }
 
@@ -907,6 +912,113 @@ import {
             })();
         },
 
+        cloudDeleteArtist(targetUid, email, displayName, deleteOrders) {
+            if (!currentUser || !currentIsAdmin) return;
+            (async () => {
+                try {
+                    const safeUid = String(targetUid || "").trim();
+                    const safeEmail = String(email || "").trim().toLowerCase();
+                    const label = String(displayName || "").trim() || safeEmail || "họa sĩ";
+                    if (!ID_REGEX.test(safeUid)) return;
+                    if (safeUid === currentUser.uid) {
+                        window.showToast?.("Vui lòng dùng mục Xóa tài khoản để xóa tài khoản đang đăng nhập.", "warning");
+                        return;
+                    }
+                    if (safeEmail === String(cfg.bootstrappedAdminEmail || "").toLowerCase()) {
+                        window.showToast?.("Không thể xóa tài khoản Quản trị gốc.", "warning");
+                        return;
+                    }
+
+                    if (Boolean(deleteOrders)) {
+                        const qOrders = query(collection(db, "orders"), where("artistId", "==", safeUid));
+                        const snap = await getDocs(qOrders);
+                        const docs = snap.docs;
+                        for (let i = 0; i < docs.length; i += 200) {
+                            const batch = writeBatch(db);
+                            docs.slice(i, i + 200).forEach((d) => batch.delete(d.ref));
+                            await batch.commit();
+                        }
+                    }
+
+                    try {
+                        await deleteDoc(doc(db, "admins", safeUid));
+                    } catch (_) {}
+
+                    await deleteDoc(doc(db, "users", safeUid));
+                    window.showToast?.(
+                        deleteOrders
+                            ? `Đã xóa tài khoản và toàn bộ đơn của ${label}`
+                            : `Đã xóa tài khoản ${label}`,
+                        "success"
+                    );
+                } catch (err) {
+                    console.error("[WebPlatform] cloudDeleteArtist error:", err);
+                    window.__onCloudError?.("Không thể xóa tài khoản: " + (err?.message || "Lỗi quyền"));
+                }
+            })();
+        },
+
+        cloudDeleteOwnAccount(deleteOrders) {
+            if (!currentUser) return;
+            (async () => {
+                const user = currentUser;
+                const uid = user.uid;
+                const isAdmin = currentIsAdmin;
+                try {
+                    stopFirestoreListeners();
+
+                    if (Boolean(deleteOrders)) {
+                        const qOrders = isAdmin
+                            ? query(collection(db, "orders"), where("artistId", "==", uid))
+                            : query(collection(db, "orders"), where("artistId", "==", uid), where("paid", "==", false));
+                        const snap = await getDocs(qOrders);
+                        const docs = snap.docs;
+                        for (let i = 0; i < docs.length; i += 200) {
+                            const batch = writeBatch(db);
+                            docs.slice(i, i + 200).forEach((d) => batch.delete(d.ref));
+                            await batch.commit();
+                        }
+                    }
+
+                    try {
+                        await deleteDoc(doc(db, "admins", uid));
+                    } catch (_) {}
+
+                    await deleteDoc(doc(db, "users", uid));
+
+                    try {
+                        await deleteUser(user);
+                    } catch (authErr) {
+                        if (authErr?.code === "auth/requires-recent-login") {
+                            try {
+                                const reauthProvider = new GoogleAuthProvider();
+                                if (user.email) reauthProvider.setCustomParameters({ login_hint: user.email });
+                                await reauthenticateWithPopup(user, reauthProvider);
+                                await deleteUser(user);
+                            } catch (_) {
+                                // Profile already deleted; proceed to sign out cleanly
+                            }
+                        }
+                    }
+
+                    setGuestSaved(false);
+                    saveDriveToken("");
+                    currentUser = null;
+                    currentIsAdmin = false;
+                    window.__onCloudSignedOut?.();
+                    await firebaseSignOut(auth).catch(() => {});
+                    showAuthOverlay(true, false, "");
+                    window.showToast?.("Đã xóa tài khoản thành công.", "success");
+                } catch (err) {
+                    console.error("[WebPlatform] cloudDeleteOwnAccount error:", err);
+                    window.__onCloudError?.("Không thể xóa tài khoản: " + (err?.message || "Vui lòng thử lại."));
+                    if (auth.currentUser) {
+                        syncUserProfileAndStartListeners(auth.currentUser);
+                    }
+                }
+            })();
+        },
+
         cloudRefresh() {
             if (currentUser) {
                 syncUserProfileAndStartListeners(currentUser);
@@ -919,6 +1031,7 @@ import {
             saveDriveToken("");
             currentUser = null;
             currentIsAdmin = false;
+            window.__onCloudSignedOut?.();
             firebaseSignOut(auth)
                 .catch(() => {})
                 .finally(() => {
@@ -931,10 +1044,14 @@ import {
         },
 
         isDriveConnected() {
-            return Boolean(driveAccessToken && Date.now() < driveTokenExpiresAt - 30000);
+            return Boolean(currentIsAdmin && driveAccessToken && Date.now() < driveTokenExpiresAt - 30000);
         },
 
         driveConnect() {
+            if (!currentUser || !currentIsAdmin) {
+                window.__onDriveStatusChanged?.(false, "Chỉ quản trị viên mới được đồng bộ Google Drive.");
+                return;
+            }
             (async () => {
                 try {
                     await ensureDriveAccessToken(true);
@@ -956,10 +1073,18 @@ import {
         },
 
         drivePushOrders(ordersJson) {
+            if (!currentUser || !currentIsAdmin) {
+                window.__onDrivePushResult?.(false, null, "Chỉ quản trị viên mới được đồng bộ Google Drive.");
+                return;
+            }
             drivePushOrdersWeb(ordersJson);
         },
 
         drivePullOrders() {
+            if (!currentUser || !currentIsAdmin) {
+                window.__onDrivePullResult?.(false, null, "Chỉ quản trị viên mới được đồng bộ Google Drive.");
+                return;
+            }
             drivePullOrdersWeb();
         }
     };
@@ -1087,9 +1212,6 @@ import {
                 setGuestSaved(false);
                 showAuthOverlay(false, false, "");
                 syncUserProfileAndStartListeners(user);
-                if (driveAccessToken && Date.now() < driveTokenExpiresAt - 30000) {
-                    window.__onDriveStatusChanged?.(true, "");
-                }
             } else {
                 stopFirestoreListeners();
                 currentUser = null;
@@ -1097,6 +1219,7 @@ import {
                 if (isGuestSaved()) {
                     enterGuestMode();
                 } else {
+                    window.__onCloudSignedOut?.();
                     showAuthOverlay(true, false, pendingAuthError);
                 }
             }
