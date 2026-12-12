@@ -5,6 +5,8 @@ import {
     onAuthStateChanged,
     signInWithPopup,
     signInWithRedirect,
+    reauthenticateWithPopup,
+    reauthenticateWithRedirect,
     getRedirectResult,
     signOut as firebaseSignOut
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -69,12 +71,46 @@ import {
     let listenersReady = false;
     let authInitialized = false;
 
-    // Google Drive OAuth2 (browser token held in memory; re-requested cleanly on demand)
+    // Google Drive OAuth2 (short-lived token cached in sessionStorage for current browser session)
+    const DRIVE_TOKEN_STORAGE_KEY = "tranhsondau_drive_token_v1";
+    const DRIVE_REDIRECT_FLAG_KEY = "tranhsondau_drive_redirect_pending_v1";
     let driveAccessToken = "";
     let driveTokenExpiresAt = 0;
     let gisScriptPromise = null;
     let tokenClient = null;
     let pendingDriveCallback = null;
+    let pendingAuthError = "";
+
+    function loadSavedDriveToken() {
+        try {
+            const raw = sessionStorage.getItem(DRIVE_TOKEN_STORAGE_KEY);
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            if (parsed?.token && Number(parsed.expiresAt) > Date.now() + 30000) {
+                driveAccessToken = String(parsed.token);
+                driveTokenExpiresAt = Number(parsed.expiresAt);
+            } else {
+                sessionStorage.removeItem(DRIVE_TOKEN_STORAGE_KEY);
+            }
+        } catch (_) {}
+    }
+
+    function saveDriveToken(token, expiresInSec = 3300) {
+        driveAccessToken = String(token || "");
+        driveTokenExpiresAt = driveAccessToken ? Date.now() + Math.max(300, Number(expiresInSec) || 3300) * 1000 : 0;
+        try {
+            if (driveAccessToken) {
+                sessionStorage.setItem(
+                    DRIVE_TOKEN_STORAGE_KEY,
+                    JSON.stringify({ token: driveAccessToken, expiresAt: driveTokenExpiresAt })
+                );
+            } else {
+                sessionStorage.removeItem(DRIVE_TOKEN_STORAGE_KEY);
+            }
+        } catch (_) {}
+    }
+
+    loadSavedDriveToken();
 
     // PWA install prompt
     let deferredInstallPrompt = null;
@@ -435,16 +471,72 @@ import {
             script.async = true;
             script.defer = true;
             script.onload = () => resolve();
-            script.onerror = () => reject(new Error("Không tải được Google Identity Services."));
+            script.onerror = () => {
+                gisScriptPromise = null;
+                reject(new Error("Không tải được Google Identity Services."));
+            };
             document.head.appendChild(script);
         });
         return gisScriptPromise;
     }
 
-    async function ensureDriveAccessToken(interactive = true) {
-        if (driveAccessToken && Date.now() < driveTokenExpiresAt - 30000) {
-            return driveAccessToken;
+    function createDriveAuthProvider() {
+        const provider = new GoogleAuthProvider();
+        provider.addScope(DRIVE_SCOPE);
+        const params = {
+            prompt: "consent",
+            include_granted_scopes: "true"
+        };
+        if (currentUser?.email) {
+            params.login_hint = currentUser.email;
         }
+        provider.setCustomParameters(params);
+        return provider;
+    }
+
+    async function requestDriveTokenViaFirebasePopup() {
+        const provider = createDriveAuthProvider();
+        try {
+            const result = currentUser
+                ? await reauthenticateWithPopup(currentUser, provider)
+                : await signInWithPopup(auth, provider);
+            const cred = GoogleAuthProvider.credentialFromResult(result);
+            if (!cred?.accessToken) {
+                throw new Error("Không nhận được mã truy cập Google Drive từ Google.");
+            }
+            saveDriveToken(cred.accessToken, 3300);
+            return driveAccessToken;
+        } catch (err) {
+            const code = err?.code || "";
+            if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
+                try {
+                    sessionStorage.setItem(DRIVE_REDIRECT_FLAG_KEY, "1");
+                } catch (_) {}
+                if (currentUser) {
+                    await reauthenticateWithRedirect(currentUser, provider);
+                } else {
+                    await signInWithRedirect(auth, provider);
+                }
+                throw new Error("Đang chuyển hướng sang Google để cấp quyền Drive...");
+            }
+            if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
+                throw new Error("Đã hủy cửa sổ cấp quyền Google Drive.");
+            }
+            if (code === "auth/user-mismatch") {
+                throw new Error(
+                    `Vui lòng chọn đúng tài khoản đang đăng nhập (${currentUser?.email || "hiện tại"}) để kết nối Google Drive.`
+                );
+            }
+            if (code === "auth/unauthorized-domain") {
+                throw new Error(
+                    `Tên miền "${window.location.hostname}" chưa có trong Authorized domains của Firebase Authentication.`
+                );
+            }
+            throw new Error(err?.message || "Chưa kết nối được Google Drive.");
+        }
+    }
+
+    async function requestDriveTokenViaGis(interactive = true) {
         if (!cfg.googleDriveClientId) {
             throw new Error("Thiếu cấu hình Google Drive Client ID.");
         }
@@ -459,9 +551,7 @@ import {
                         pendingDriveCallback = null;
                         if (!cb) return;
                         if (resp && resp.access_token) {
-                            driveAccessToken = resp.access_token;
-                            const expiresSec = Number(resp.expires_in) || 3500;
-                            driveTokenExpiresAt = Date.now() + expiresSec * 1000;
+                            saveDriveToken(resp.access_token, Number(resp.expires_in) || 3300);
                             cb.resolve(driveAccessToken);
                         } else {
                             cb.reject(new Error(resp?.error_description || resp?.error || "Chưa cấp quyền Google Drive."));
@@ -470,13 +560,67 @@ import {
                     error_callback: (err) => {
                         const cb = pendingDriveCallback;
                         pendingDriveCallback = null;
-                        if (cb) cb.reject(new Error(err?.message || "Đã hủy cấp quyền Google Drive."));
+                        if (cb) {
+                            cb.reject(
+                                new Error(
+                                    err?.type === "popup_closed"
+                                        ? "Đã đóng cửa sổ cấp quyền Google Drive."
+                                        : (err?.message || "Hãy đăng nhập tài khoản Google trước để kết nối Google Drive 1 chạm.")
+                                )
+                            );
+                        }
                     }
                 });
             }
             pendingDriveCallback = { resolve, reject };
             tokenClient.requestAccessToken({ prompt: interactive ? "consent" : "" });
         });
+    }
+
+    async function ensureDriveAccessToken(interactive = true) {
+        if (driveAccessToken && Date.now() < driveTokenExpiresAt - 30000) {
+            return driveAccessToken;
+        }
+        // Prefer Firebase Auth OAuth popup when signed in (works seamlessly on Vercel/Netlify
+        // without needing separate Google Cloud Authorized JavaScript origins).
+        if (currentUser) {
+            return requestDriveTokenViaFirebasePopup();
+        }
+        return requestDriveTokenViaGis(interactive);
+    }
+
+    function formatDriveHttpError(status, rawText) {
+        let apiMsg = "";
+        let reason = "";
+        try {
+            const parsed = JSON.parse(rawText || "{}");
+            apiMsg = parsed?.error?.message || "";
+            reason = parsed?.error?.errors?.[0]?.reason || parsed?.error?.status || "";
+        } catch (_) {
+            apiMsg = String(rawText || "").slice(0, 140);
+        }
+        const combined = `${reason} ${apiMsg}`.toLowerCase();
+        if (status === 401) {
+            saveDriveToken("");
+            return "Phiên Google Drive đã hết hạn. Vui lòng nhấn Kết nối Google Drive lại.";
+        }
+        if (
+            status === 403 &&
+            (combined.includes("accessnotconfigured") ||
+                combined.includes("has not been used") ||
+                combined.includes("service_disabled") ||
+                combined.includes("drive api"))
+        ) {
+            return "Google Drive API chưa được bật trên Google Cloud (dự án gen-lang-client-0687041618). Hãy bật 'Google Drive API' trong Google Cloud Console rồi thử lại.";
+        }
+        if (status === 403 && combined.includes("insufficient")) {
+            saveDriveToken("");
+            return "Tài khoản chưa cấp đủ quyền Google Drive. Vui lòng nhấn Kết nối lại và tích chọn cho phép Google Drive.";
+        }
+        if (status === 403 && combined.includes("quota")) {
+            return "Bộ nhớ Google Drive đã đầy hoặc vượt giới hạn lượt truy cập.";
+        }
+        return `Google Drive lỗi (${status}): ${apiMsg || "Không thể kết nối máy chủ Google Drive."}`;
     }
 
     async function driveApiJson(url, token, options = {}) {
@@ -489,11 +633,7 @@ import {
         });
         if (!res.ok) {
             const txt = await res.text().catch(() => "");
-            if (res.status === 401) {
-                driveAccessToken = "";
-                driveTokenExpiresAt = 0;
-            }
-            throw new Error(`Google Drive lỗi (${res.status}): ${txt.slice(0, 120)}`);
+            throw new Error(formatDriveHttpError(res.status, txt));
         }
         const text = await res.text();
         return text ? JSON.parse(text) : {};
@@ -513,7 +653,7 @@ import {
         if (parentId) meta.parents = [parentId];
         const created = await driveApiJson("https://www.googleapis.com/drive/v3/files?fields=id", token, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json; charset=UTF-8" },
             body: JSON.stringify(meta)
         });
         return created.id;
@@ -536,18 +676,40 @@ import {
         return { blob: new Blob([bytes], { type: mimeType }), mimeType };
     }
 
-    async function driveUploadMultipart(token, metadata, contentBlob, existingFileId = null) {
-        const form = new FormData();
-        form.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json; charset=UTF-8" }));
-        form.append("file", contentBlob);
-
-        const url = existingFileId
-            ? `https://www.googleapis.com/upload/drive/v3/files/${existingFileId}?uploadType=multipart&fields=id`
-            : "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id";
-        return driveApiJson(url, token, {
-            method: existingFileId ? "PATCH" : "POST",
-            body: form
+    async function driveCreateMultipartRelated(token, metadata, contentBlob, contentType) {
+        const boundary = "tranhsondau_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+        const metaPart =
+            `--${boundary}\r\n` +
+            `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+            `${JSON.stringify(metadata)}\r\n` +
+            `--${boundary}\r\n` +
+            `Content-Type: ${contentType || "application/octet-stream"}\r\n\r\n`;
+        const closePart = `\r\n--${boundary}--`;
+        const multipartBody = new Blob([metaPart, contentBlob, closePart], {
+            type: `multipart/related; boundary=${boundary}`
         });
+
+        return driveApiJson("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id", token, {
+            method: "POST",
+            headers: {
+                "Content-Type": `multipart/related; boundary=${boundary}`
+            },
+            body: multipartBody
+        });
+    }
+
+    async function driveUpdateMedia(token, existingFileId, contentBlob, contentType) {
+        return driveApiJson(
+            `https://www.googleapis.com/upload/drive/v3/files/${existingFileId}?uploadType=media&fields=id`,
+            token,
+            {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": contentType || "application/json; charset=UTF-8"
+                },
+                body: contentBlob
+            }
+        );
     }
 
     async function drivePushOrdersWeb(ordersJsonStr) {
@@ -555,20 +717,24 @@ import {
             const token = await ensureDriveAccessToken(true);
             const list = JSON.parse(ordersJsonStr || "[]");
             const rootId = await driveFindOrCreateFolder(token, DRIVE_ROOT_FOLDER);
-            const imgFolderId = await driveFindOrCreateFolder(token, DRIVE_IMG_FOLDER, rootId);
+            let imgFolderId = null;
 
             const updatedOrders = [];
             for (const item of list) {
                 const copy = { ...item };
                 if (copy.imageData && String(copy.imageData).startsWith("data:image/")) {
                     try {
+                        if (!imgFolderId) {
+                            imgFolderId = await driveFindOrCreateFolder(token, DRIVE_IMG_FOLDER, rootId);
+                        }
                         const { blob, mimeType } = base64DataUrlToBlob(copy.imageData);
                         const ext = mimeType.includes("png") ? "png" : mimeType.includes("webp") ? "webp" : "jpg";
                         const fileName = `tranh_${copy.id || Date.now()}.${ext}`;
-                        const uploaded = await driveUploadMultipart(
+                        const uploaded = await driveCreateMultipartRelated(
                             token,
                             { name: fileName, parents: [imgFolderId] },
-                            blob
+                            blob,
+                            mimeType
                         );
                         if (uploaded?.id) {
                             await driveApiJson(
@@ -576,7 +742,7 @@ import {
                                 token,
                                 {
                                     method: "POST",
-                                    headers: { "Content-Type": "application/json" },
+                                    headers: { "Content-Type": "application/json; charset=UTF-8" },
                                     body: JSON.stringify({ role: "reader", type: "anyone" })
                                 }
                             ).catch(() => {});
@@ -594,16 +760,18 @@ import {
                 updatedAt: new Date().toISOString(),
                 orders: updatedOrders
             });
-            const backupBlob = new Blob([backupPayload], { type: "application/json" });
+            const backupBlob = new Blob([backupPayload], { type: "application/json; charset=UTF-8" });
             const existingBackupId = await driveFindFile(token, DRIVE_BACKUP_FILE, rootId);
-            await driveUploadMultipart(
-                token,
-                existingBackupId
-                    ? { name: DRIVE_BACKUP_FILE }
-                    : { name: DRIVE_BACKUP_FILE, parents: [rootId] },
-                backupBlob,
-                existingBackupId
-            );
+            if (existingBackupId) {
+                await driveUpdateMedia(token, existingBackupId, backupBlob, "application/json; charset=UTF-8");
+            } else {
+                await driveCreateMultipartRelated(
+                    token,
+                    { name: DRIVE_BACKUP_FILE, parents: [rootId] },
+                    backupBlob,
+                    "application/json; charset=UTF-8"
+                );
+            }
 
             window.__onDrivePushResult?.(
                 true,
@@ -629,7 +797,10 @@ import {
                 `https://www.googleapis.com/drive/v3/files/${backupId}?alt=media`,
                 { headers: { Authorization: `Bearer ${token}` } }
             );
-            if (!res.ok) throw new Error(`Google Drive trả về mã ${res.status}`);
+            if (!res.ok) {
+                const txt = await res.text().catch(() => "");
+                throw new Error(formatDriveHttpError(res.status, txt));
+            }
             const text = await res.text();
             window.__onDrivePullResult?.(true, text, "");
         } catch (err) {
@@ -745,6 +916,7 @@ import {
         signOut() {
             stopFirestoreListeners();
             setGuestSaved(false);
+            saveDriveToken("");
             currentUser = null;
             currentIsAdmin = false;
             firebaseSignOut(auth)
@@ -779,8 +951,7 @@ import {
                     window.google.accounts.oauth2.revoke(driveAccessToken, () => {});
                 } catch (_) {}
             }
-            driveAccessToken = "";
-            driveTokenExpiresAt = 0;
+            saveDriveToken("");
             window.__onDriveStatusChanged?.(false, "Đã ngắt kết nối Google Drive.");
         },
 
@@ -864,22 +1035,46 @@ import {
         authInitialized = true;
         bindWebAuthOverlayEvents();
         registerServiceWorker();
+        // Preload GIS non-blocking in background so Guest mode Drive connect stays synchronous
+        loadGisScript().catch(() => {});
 
-        getRedirectResult(auth).catch((err) => {
-            if (err?.code === "auth/unauthorized-domain") {
-                showAuthOverlay(
-                    true,
-                    false,
-                    `Tên miền "${window.location.hostname}" chưa được ủy quyền trong Firebase Authentication.`
-                );
-            }
-        });
+        getRedirectResult(auth)
+            .then((result) => {
+                let wasDriveRedirect = false;
+                try {
+                    wasDriveRedirect = sessionStorage.getItem(DRIVE_REDIRECT_FLAG_KEY) === "1";
+                    sessionStorage.removeItem(DRIVE_REDIRECT_FLAG_KEY);
+                } catch (_) {}
+                if (result) {
+                    const cred = GoogleAuthProvider.credentialFromResult(result);
+                    if (cred?.accessToken && wasDriveRedirect) {
+                        saveDriveToken(cred.accessToken, 3300);
+                        window.__onDriveStatusChanged?.(true, "Đã kết nối Google Drive thành công!");
+                    }
+                }
+            })
+            .catch((err) => {
+                try {
+                    sessionStorage.removeItem(DRIVE_REDIRECT_FLAG_KEY);
+                } catch (_) {}
+                if (err?.code === "auth/unauthorized-domain") {
+                    pendingAuthError = `Tên miền "${window.location.hostname}" chưa được ủy quyền trong Firebase Authentication.`;
+                    showAuthOverlay(true, false, pendingAuthError);
+                } else if (err?.message) {
+                    pendingAuthError = "Đăng nhập Google thất bại: " + err.message;
+                    showAuthOverlay(true, false, pendingAuthError);
+                }
+            });
 
         onAuthStateChanged(auth, (user) => {
             if (user) {
+                pendingAuthError = "";
                 setGuestSaved(false);
                 showAuthOverlay(false, false, "");
                 syncUserProfileAndStartListeners(user);
+                if (driveAccessToken && Date.now() < driveTokenExpiresAt - 30000) {
+                    window.__onDriveStatusChanged?.(true, "");
+                }
             } else {
                 stopFirestoreListeners();
                 currentUser = null;
@@ -887,7 +1082,7 @@ import {
                 if (isGuestSaved()) {
                     enterGuestMode();
                 } else {
-                    showAuthOverlay(true, false, "");
+                    showAuthOverlay(true, false, pendingAuthError);
                 }
             }
         });
