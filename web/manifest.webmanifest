@@ -1,0 +1,27 @@
+{
+  "name": "Tranh Sơn Dầu — Quản Lý Xưởng Tranh",
+  "short_name": "Tranh Sơn Dầu",
+  "description": "Quản lý đơn vẽ tranh sơn dầu đa nền tảng, đồng bộ Cloud thời gian thực & Google Drive cho xưởng tranh.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#EEF1F5",
+  "theme_color": "#3B7260",
+  "lang": "vi",
+  "categories": ["business", "productivity"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

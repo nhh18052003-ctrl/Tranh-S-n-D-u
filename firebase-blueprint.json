@@ -1,0 +1,192 @@
+{
+  "entities": {
+    "ArtistProfile": {
+      "title": "ArtistProfile",
+      "description": "Authenticated artist account profile stored in Firestore. Admin privilege is granted via verified runtime admin email or /admins registry, never client-writable role.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Artist display name (1 to 100 chars)."
+        },
+        "email": {
+          "type": "string",
+          "description": "Artist Google account email (up to 160 chars)."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Optional Google avatar URL (up to 1000 chars)."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["artist"],
+          "description": "Base account role; always 'artist' on client registration."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on profile creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on profile updates."
+        }
+      },
+      "required": ["userId", "displayName", "email", "role", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted registry document granting admin aggregation access to a specific user UID.",
+      "type": "object",
+      "properties": {
+        "adminUid": {
+          "type": "string",
+          "description": "UID of the user granted admin privileges."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email of the admin user."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name of the admin user."
+        },
+        "grantedBy": {
+          "type": "string",
+          "description": "UID of the admin who granted this role."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["adminUid", "email", "displayName", "grantedBy", "createdAt"]
+    },
+    "PaintingOrder": {
+      "title": "PaintingOrder",
+      "description": "Oil painting order owned by an individual artist and aggregated by admins.",
+      "type": "object",
+      "properties": {
+        "artistId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning artist."
+        },
+        "artistName": {
+          "type": "string",
+          "description": "Denormalized display name of the owning artist."
+        },
+        "artistEmail": {
+          "type": "string",
+          "description": "Denormalized email of the owning artist."
+        },
+        "orderDate": {
+          "type": "string",
+          "description": "Order creation date in YYYY-MM-DD format."
+        },
+        "deadline": {
+          "type": "string",
+          "description": "Target completion date in YYYY-MM-DD format."
+        },
+        "paintingTitle": {
+          "type": "string",
+          "description": "Title or subject of the oil painting."
+        },
+        "lengthCm": {
+          "type": "number",
+          "description": "Length in centimeters (0 to 10000)."
+        },
+        "widthCm": {
+          "type": "number",
+          "description": "Width in centimeters (0 to 10000)."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Customer phone number."
+        },
+        "address": {
+          "type": "string",
+          "description": "Customer delivery address."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Đang vẽ", "Chờ duyệt", "Khách báo sửa", "Hoàn thành", "Đã giao"],
+          "description": "Workflow status of the painting order."
+        },
+        "revisionNote": {
+          "type": "string",
+          "description": "Customer revision request notes."
+        },
+        "imageData": {
+          "type": "string",
+          "description": "Optional compressed thumbnail data URL or Drive image URL (max 260000 chars)."
+        },
+        "paid": {
+          "type": "boolean",
+          "description": "Whether this order has been settled in a payout batch."
+        },
+        "paidDate": {
+          "type": "string",
+          "description": "Settlement date in YYYY-MM-DD format."
+        },
+        "paidBatchId": {
+          "type": "string",
+          "description": "Identifier of the payout batch."
+        },
+        "paidBatchLabel": {
+          "type": "string",
+          "description": "Human-readable label of the payout batch."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on every mutation."
+        }
+      },
+      "required": [
+        "artistId",
+        "artistName",
+        "artistEmail",
+        "orderDate",
+        "deadline",
+        "paintingTitle",
+        "lengthCm",
+        "widthCm",
+        "phone",
+        "address",
+        "status",
+        "revisionNote",
+        "paid",
+        "paidDate",
+        "paidBatchId",
+        "paidBatchLabel",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/ArtistProfile" },
+      "description": "Per-user artist profile documents isolated to owner and admins."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin role registry readable by owner/admins and writable only by admins."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/PaintingOrder" },
+      "description": "Top-level painting orders scoped by artistId for artists and readable/aggregatable globally by admins."
+    }
+  }
+}

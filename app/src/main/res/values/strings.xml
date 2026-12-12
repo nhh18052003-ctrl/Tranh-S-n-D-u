@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">Tranh Sơn Dầu</string>
+    <string name="loading_studio">Đang khởi động không gian làm việc…</string>
+    <string name="share_file_title">Chia sẻ hoặc lưu tệp</string>
+    <string name="file_saved_message">Đã lưu tệp vào thư mục Tải xuống: %1$s</string>
+    <string name="file_save_error">Không thể lưu tệp, vui lòng thử lại.</string>
+    <string name="no_dialer_found">Không tìm thấy ứng dụng gọi điện.</string>
+    <string name="no_browser_found">Không tìm thấy trình duyệt để mở liên kết.</string>
+    <string name="copied_to_clipboard">Đã sao chép vào bộ nhớ tạm</string>
+    <string name="webview_reload">Tải lại</string>
+    <string name="webview_error_title">Không thể hiển thị nội dung</string>
+    <string name="auth_title">Tranh Sơn Dầu</string>
+    <string name="auth_subtitle">Quản lý đơn vẽ &amp; đồng bộ xưởng tranh</string>
+    <string name="auth_sign_in_google">Tiếp tục với Google</string>
+    <string name="auth_guest_mode">Xem với tư cách Khách</string>
+    <string name="auth_signing_in">Đang xác thực…</string>
+    <string name="auth_theme_toggle_cd">Đổi giao diện sáng tối</string>
+    <string name="auth_logo_cd">Biểu tượng ứng dụng Tranh Sơn Dầu</string>
+    <string name="auth_error_no_activity">Không thể mở hộp thoại đăng nhập Google lúc này.</string>
+    <string name="auth_error_missing_config">Thiếu cấu hình đăng nhập Google. Vui lòng thử lại sau.</string>
+    <string name="auth_error_unexpected_cred">Không nhận được thông tin đăng nhập hợp lệ từ Google.</string>
+    <string name="auth_error_generic">Đăng nhập thất bại. Vui lòng kiểm tra kết nối và thử lại.</string>
+</resources>

@@ -1,0 +1,19 @@
+# Exclude Android & local build artifacts when deploying from repository root to Vercel
+app/
+gradle/
+.gradle/
+build/
+.idea/
+*.gradle
+*.gradle.kts
+gradlew
+gradlew.bat
+firebase.json
+firestore.rules
+firestore.indexes.json
+firebase-blueprint.json
+metadata.json
+debug.keystore
+debug.keystore.base64
+web/DEPLOY.md
+web/netlify.toml

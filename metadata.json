@@ -1,0 +1,6 @@
+{
+  "name": "Tranh Sơn Dầu",
+  "description": "Ứng dụng quản lý đơn tranh sơn dầu với giao diện ColorOS tươi sáng, card nổi hiện đại, vuốt chạm 120Hz mượt mà và đồng bộ Google Drive/Sheet.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
